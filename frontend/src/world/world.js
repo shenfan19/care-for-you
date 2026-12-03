@@ -159,7 +159,7 @@
   };
   const block = () => Math.floor(G.dayMinutes() / 20);
   const pickBy = (id, list) => list[hashOf(id + ':' + block()) % list.length];
-  const onMat = q => G.isHuman(q) && ['infant', 'toddler'].includes(G.stage(q)) && !G.isSleeping(q) && !G.flag(q, 'hospital') && !G.flag(q, 'outing') && G.need(q, 'rest') <= 0.55;
+  const onMat = q => G.stageIs(q, 'baby') && !G.isSleeping(q) && !G.flag(q, 'hospital') && !G.flag(q, 'outing') && G.need(q, 'rest') <= 0.55;
   /* ---------- 每个角色自己挑去哪个房间：像一个个小行动者 ----------
      喜好来自角色卡的 prefs，需求会把人往对应的房间推：饿了去厨房，困了去卧室，想有人陪就去书桌边，宝宝哭了大人往宝宝那边去。
      每个人在一个房间停一阵再换，现实里几十秒到几分钟，慢慢地走。鼠标悬停或点选一个人，他就停住，等你操作完才继续。 */
@@ -188,11 +188,11 @@
     if (human && p.state.mood < 0.35) { if (room === W.ownRoom(p)) w += 2; if (room === 'living') w *= 0.6; }
     else if (human && p.state.mood > 0.75 && room === 'living') w += 0.8;
     /* 看得见谁在叫：宝宝或幼儿很需要人，大人和老人往那个孩子在的房间去 */
-    if (human && ['adult', 'elder', 'teen'].includes(st)) {
+    if (human && CY.content.stageHas(st, 'watches_home')) {
       for (const q of G.activePeople()) {
-        if (q === p || !G.isHuman(q) || !['infant', 'toddler'].includes(G.stage(q)) || G.isSleeping(q)) continue;
+        if (q === p || !G.stageIs(q, 'baby') || G.isSleeping(q)) continue;
         if (G.maxNeed(q) > 0.65 && ['living', 'bedroom'].includes(room) && room === W.roomOfNow(q)) w += 3 * (G.maxNeed(q) - 0.5);
-        else if (onMat(q) && room === 'living' && st !== 'teen') w += 1.2;
+        else if (onMat(q) && room === 'living' && CY.content.stageHas(st, 'caregiver')) w += 1.2;
       }
     }
     /* 宠物爱撒欢，也爱凑到醒着的宝宝身边 */

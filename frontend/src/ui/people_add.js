@@ -54,10 +54,10 @@
           <div class="row">${esc(t('add.skin'))} ${sw('skin', O.skin.map((_, i) => i), look.skin, v => O.skin[v])}</div>
           <div class="row">${esc(t('add.haircolor'))} ${sw('hair_color', O.hairColor, look.hair_color, v => O.hairColorHex[v])} ${esc(t('add.cloth'))} ${sw('cloth', O.clothes, look.cloth)}</div>
           <div class="row">${esc(t('add.model'))} ${sel('model', ['', ...CY.charKeys], [t('add.model_auto'), ...CY.charKeys.map((k, i) => (i + 1) + (k.startsWith('female') ? ' ♀' : ' ♂'))], look.model || '')}</div>
-          ${['child', 'teen', 'adult'].includes(stage) ? `<div class="row">${esc(t('add.away'))} ${sel('away', ['', 'work', 'school'], [t('add.away_none'), t('add.away_work'), t('add.away_school')], st.away)}</div><div class="mute stagenote">${esc(t('add.away_note'))}</div>` : ''}
+          ${C.stageHas(stage, 'can_go_away') ? `<div class="row">${esc(t('add.away'))} ${sel('away', ['', 'work', 'school'], [t('add.away_none'), t('add.away_work'), t('add.away_school')], st.away)}</div><div class="mute stagenote">${esc(t('add.away_note'))}</div>` : ''}
           <div class="row">${esc(t('add.cond'))} ${sel('cond', ['', ...Object.keys(G.tpl.conditions)], [t('add.cond_none'), ...Object.keys(G.tpl.conditions).map(c => CY.tOr('cond.' + c, G.tpl.conditions[c].label))], st.cond)}</div>${condStory()}`
         : `<div class="mute stagenote">${esc(t('kind.note.' + (arch.group === 'plant' ? 'plant' : 'animal')))}</div>`}
-        ${human && !['infant', 'toddler'].includes(stage) ? `<label class="row"><input type="checkbox" id="ahelper" ${st.helper ? 'checked' : ''}> ${esc(t('add.helper'))}</label>` : ''}
+        ${human && C.stageHas(stage, 'can_help') ? `<label class="row"><input type="checkbox" id="ahelper" ${st.helper ? 'checked' : ''}> ${esc(t('add.helper'))}</label>` : ''}
         <div class="row">${esc(t('add.traits'))} <span class="chips inl">${C.TRAITS.map(k => `<button class="chip ${st.traits.includes(k) ? 'on' : ''}" data-tr="${k}" title="${esc(t('trait.' + k + '_tip'))}">${esc(t('trait.' + k))}</button>`).join('')}</span></div>
         <div class="row" style="justify-content:flex-end;margin:12px 0 0"><button id="acancel">${esc(t('btn.cancel'))}</button><button id="aok" class="primary">${esc(t(editP ? 'btn.save' : 'add.ok'))}</button></div></div></div>`, true);
       dlg.querySelector('#an').oninput = e => { st.name = e.target.value; };
@@ -111,14 +111,13 @@
   /* ---------- 引导：家里还是空的时候 ----------
      第一屏只有一排场景和三个按钮，放得进一屏；想自己搭就进第二屏，按家人、动物、植物分页。 */
   const TOP = ['couple_baby', 'dual_work', 'single_parent', 'summer', 'threegen', 'elder_care', 'solo_pets'];
-  const COND_BY_STAGE = { elder: ['diabetes', 'hypertension', 'arthritis', 'heart', 'nocturia', 'forgetful', 'parkinson'], adult: ['depress', 'hypertension', 'asthma', 'allergy'], child: ['asthma', 'eczema', 'allergy', 'cold'] };
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   const shuffle = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   /* 随机生成一个家：三成是一个人住照顾自己，其余是一到三个人加宠物和花草，人有几率带病 */
   U.randomHousehold = function () {
     const fam = C.archetypes.filter(a => a.group === 'family' && !a.hidden), pets = C.archetypes.filter(a => a.group === 'animal'), plants = C.archetypes.filter(a => a.group === 'plant');
     const stageOf = a => (a.species === 'human' ? C.stageOf(a.age) : '');
-    const condsFor = (a, p) => { const st = stageOf(a), pool = COND_BY_STAGE[st === 'elder' ? 'elder' : ['child', 'teen'].includes(st) ? 'child' : 'adult']; return st === 'infant' || st === 'toddler' || Math.random() > p ? [] : shuffle(pool).slice(0, Math.random() < 0.3 ? 2 : 1); };
+    const condsFor = (a, p) => { const st = stageOf(a), pool = (st && C.classesDoc().classes[st].random_conditions) || []; return !pool.length || Math.random() > p ? [] : shuffle(pool).slice(0, Math.random() < 0.3 ? 2 : 1); };
     const nm = a => CY.tOr('preset.name.' + a.id, U.archName(a.id));
     const members = [];
     if (Math.random() < 0.3) {
@@ -135,7 +134,7 @@
   /* 家里没有爸爸妈妈也没有指定主角的开局，补一个在家办公的成年人当主角，男女随机。没有他，就没有人坐在书桌前，也就没有工作和打断 */
   U.withWorker = function (members) {
     if (members.some(m => m.lead || m.away)) return members;   /* 有人白天离家的模板自己写全了成员，不再补人 */
-    const kids = members.some(m => { const a = C.archOf(m.arch); return a && a.species === 'human' && ['infant', 'toddler', 'child', 'teen'].includes(C.stageOf(a.age)); });
+    const kids = members.some(m => { const a = C.archOf(m.arch); return a && a.species === 'human' && C.stageHas(C.stageOf(a.age), 'minor'); });
     const hasPeople = members.some(m => { const a = C.archOf(m.arch); return a && a.species === 'human'; });
     const mk = (arch, lead) => ({ arch, name: CY.tOr('preset.name.' + arch, U.archName(arch)), age: arch === 'dad' || arch === 'mom' ? 32 + Math.floor(Math.random() * 10) : 26 + Math.floor(Math.random() * 15), lead, name_key: arch });
     /* 有孩子的家，爸爸妈妈两位都在，主角可以选其中任何一位，默认随机一位 */

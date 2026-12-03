@@ -153,6 +153,7 @@ The check covers `src/core`, `src/backend`, `src/ai` and `src/data` (generated d
 Where each kind of number lives:
 
 - Rules a designer would tune go in YAML: `engine.yaml` and `system.yaml` (including `ambient_lines`, the schedule the built-in backend uses to pick idle lines), `card_defaults.yaml` (room preferences, restlessness, starting health and mood, and helping defaults used when character cards are generated), and `templates/ai` (the AI persona and skills with their output limits).
+- Age stages are data too: `classes.yaml` lists `human_stages` with the age each one ends at, and groups stages by attributes such as `baby`, `caregiver`, `go_alone` or `minor`. Code asks `G.stageIs(person, attribute)` or `CY.content.stageHas(stage, attribute)` and never writes lists of stage names.
 - Settings defaults, such as the remote backend timeout and the AI `temperature` and `max_tokens`, are written once in the settings schema in `src/core/ini.js`.
 - Program and protocol numbers stay in code: file format versions, decimal places and string length limits in the protocol, integration substeps, handshake caching, key derivation parameters. Such a line carries a `const-ok` comment with the reason, and the check skips it.
 - Rendering and interface numbers in `src/world` and `src/ui` (coordinates, sizes, colours, animation timings, pitches) stay in code and are not checked; `node tools/lint_constants.js --all` counts them.

@@ -35,7 +35,7 @@
     let c = L.capacity;
     for (const p of G.activePeople()) {
       if (p === lead || G.flag(p, 'hospital')) continue;
-      if (p.person.kind === 'human' && !p.person.visitor && ['teen', 'adult'].includes(G.stage(p)) && !G.bedridden(p) && p.state.mood >= L.helper_mood) c += L.helper;
+      if (p.person.kind === 'human' && !p.person.visitor && G.stageIs(p, 'shares_load') && !G.bedridden(p) && p.state.mood >= L.helper_mood) c += L.helper;
     }
     return c;
   };
@@ -172,7 +172,7 @@
     if (!G.groceries()) return false;
     G.world.groceries--; G.world.fed_until = G.world.game_minutes + G.GROCERY_BONUS.table_minutes;
     for (const q of G.activePeople()) {
-      if (!G.isHuman(q) || ['infant', 'toddler'].includes(G.stage(q)) || G.isSleeping(q) || G.flag(q, 'hospital') || G.flag(q, 'outing') || (CY.world && CY.world.locationOf(q).place !== 'home')) continue;
+      if (!G.stageIs(q, 'shares_meals') || G.isSleeping(q) || G.flag(q, 'hospital') || G.flag(q, 'outing') || (CY.world && CY.world.locationOf(q).place !== 'home')) continue;
       if (q !== p && 'hunger' in q.state.needs) q.state.needs.hunger = Math.min(1, q.state.needs.hunger + G.GROCERY_BONUS.hunger);
       if (q === p && 'hunger' in q.state.needs) G.setNeed(q, 'hunger', Math.max(0, G.need(q, 'hunger') + G.GROCERY_BONUS.hunger));
       q.state.mood = Math.min(1, q.state.mood + G.GROCERY_BONUS.mood);

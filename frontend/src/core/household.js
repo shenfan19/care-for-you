@@ -8,14 +8,13 @@
   /* ---------- 操纵对象：玩家操纵的那个角色，内部叫 protagonist。没有时，玩家是一个看不见的成年人。
      选了一个人做操纵对象，玩家的手就是他的手：他站在玩家所在的位置，不睡觉，不被打扰，也能照顾自己。
      老人做操纵对象，圈转得慢些。 ---------- */
-  const LEAD_STAGES = ['child', 'teen', 'adult', 'elder'];
-  G.canLead = p => !!p && G.isHuman(p) && p.person.controllable !== false && !p.person.away && LEAD_STAGES.includes(G.stage(p));   /* 白天要离家的人不当主角，主角是留在家里的那位 */
+  G.canLead = p => !!p && G.stageIs(p, 'can_lead') && p.person.controllable !== false && !p.person.away;   /* 白天要离家的人不当主角，主角是留在家里的那位 */
   /* ---------- 白天离家 ----------
      人物卡上写了 away（work 上班，school 上学）的人，到点出门，去办公室或学校，到点回来。出门走的是和外出一样的标记 outing，
      所以在外面的时候不能叫他做事，他也不向家里发请求。家里有需要看护的人（婴儿、幼儿、孩子）而没有一位留在家里的青少年、大人或老人时，谁也不出门 */
   const awayCfg = () => (G.tpl && G.tpl.system && G.tpl.system.away) || {};
   const hash = (id, salt) => { const H = G.E('hash'); let h = H.fnv_offset; for (const ch of String(id) + salt) h = Math.imul(h ^ ch.charCodeAt(0), H.fnv_prime) >>> 0; return h / H.modulus; };
-  G.homeCaregiver = () => G.activePeople().some(q => G.isHuman(q) && ['teen', 'adult', 'elder'].includes(G.stage(q)) && !q.person.away);
+  G.homeCaregiver = () => G.activePeople().some(q => G.stageIs(q, 'watches_home') && !q.person.away);
   G.needsCaregiver = () => G.activePeople().some(q => G.isHuman(q) && !q.person.away && G.classOf(q).needs_caregiver);
   G.awayWindow = p => { const c = awayCfg(), w = c[p.person.away]; if (!w) return null; const sp = c.spread || 0; return { from: w.from + (hash(p.id, 'af') * 2 - 1) * sp, to: w.to + (hash(p.id, 'at') * 2 - 1) * sp, w }; };
   G.isAway = p => { const f = G.flag(p, 'outing'); return !!(f && f.away); };
@@ -82,7 +81,7 @@
      一次带人出门时，家里还有别人看护，需要看护的人就留下；没有人看护了，他们就跟着一起出门，这是规则推出来的，不是特例 */
   const dependent = q => G.isHuman(q) && !!G.classOf(q).needs_caregiver;
   const homeAndFree = q => !G.flag(q, 'hospital') && !G.flag(q, 'outing') && (!CY.world || CY.world.locationOf(q).place === 'home');
-  G.caregiversAt = except => G.activePeople().filter(q => G.isHuman(q) && !dependent(q) && ['adult', 'elder'].includes(G.stage(q)) && q !== G.protagonist() && !except.includes(q) && !G.bedridden(q) && homeAndFree(q));
+  G.caregiversAt = except => G.activePeople().filter(q => G.stageIs(q, 'caregiver') && !dependent(q) && q !== G.protagonist() && !except.includes(q) && !G.bedridden(q) && homeAndFree(q));
   /* 婴儿出门：有婴儿车，谁都能推；没有婴儿车只能抱着，抱得动的是成年人（爸爸妈妈这一辈），老人和少年抱不稳。带出门的是主角，没有主角时玩家是一位看不见的成年人 */
   G.canCarry = stage => { if (stage !== 'infant') return true; const lead = G.protagonist(); return !lead || G.stage(lead) === 'adult'; };
   G.canJoinOuting = q => !G.isSleeping(q) && !(G.stage(q) === 'infant' && !G.unlocked('stroller') && !G.canCarry('infant')) && !(G.needsChair(q) && !G.unlocked('wheelchair'));
@@ -107,18 +106,18 @@
       else if (group.length === 1) G.logK(m.id, 'event', 'log.outing_start', { name: m.person.name, place });
       else if (m === p) G.logK(m.id, 'event', 'log.outing_lead', { name: m.person.name, others: names, place });
       else G.logK(m.id, 'event', 'log.outing_follow', { name: m.person.name, lead: p.person.name, place });
-      if (m !== p) m.state.mood = clamp(m.state.mood + G.E('household').outing_follow_mood + (G.hasItem('stroller') && ['infant', 'toddler'].includes(G.stage(m)) ? G.E('household').stroller_mood : 0));
+      if (m !== p) m.state.mood = clamp(m.state.mood + G.E('household').outing_follow_mood + (G.hasItem('stroller') && G.stageIs(m, 'baby') ? G.E('household').stroller_mood : 0));
     }
   };
 
   /* ---------- 谁能帮别人：角色卡允许帮忙，且当前没有被玩家操作。 ---------- */
   /* 疾病数据里标了 needs_escort 的人，比如帕金森，不会自己一个人出门，要有人陪 */
   G.needsEscort = p => !!p && (p.person.conditions || []).some(c => (G.tpl.conditions[c] || {}).needs_escort);
-  G.canHelp = p => !!p.person.helper && G.isHuman(p) && !['infant', 'toddler'].includes(G.stage(p)) && G.canAutoAct(p);
+  G.canHelp = p => !!p.person.helper && G.stageIs(p, 'can_help') && G.canAutoAct(p);
   G.helpers = () => G.activePeople().filter(p => G.canHelp(p) && !G.flag(p, 'hospital') && !G.flag(p, 'outing') && !G.flag(p, 'offduty') && G.maxNeed(p) < G.E('household').helper_max_need);
 
   /* ---------- 人和人之间：在同一个房间的两个人，偶尔自己聊几句、玩一会儿、逗逗宠物，需求会降一点，发生的事里留一句 ---------- */
-  const socialCd = {}, SMALL = ['infant', 'toddler', 'child'];
+  const socialCd = {};
   let socialT = null;   /* 开局的等待从配置里取 */
   const lower = (p, k, v) => { if (k in p.state.needs) p.state.needs[k] = clamp(p.state.needs[k] + v); };   /* 名字沿用，意思是这一项需求缓解了 v，也就是水平升 v */
   G.socialTick = dt => {
@@ -132,7 +131,7 @@
       const l = W.locationOf(p); (byRoom[l.place + '/' + l.room] = byRoom[l.place + '/' + l.room] || []).push(p);
     }
     /* 饭点厨房里有三个以上的人，就一起吃一顿：不是婴幼儿的人饿和渴降下去，每个饭点一次 */
-    const kit = byRoom['home/kitchen'] || [], eaters = kit.filter(p => G.isHuman(p) && !['infant', 'toddler'].includes(G.stage(p)));
+    const kit = byRoom['home/kitchen'] || [], eaters = kit.filter(p => G.stageIs(p, 'shares_meals'));
     if (W.isMealTime() && eaters.length >= SC.meal.min_eaters && (socialCd.meal || 0) < now) {
       socialCd.meal = now + SC.meal.gap_hours * 3600 * 1000;
       for (const q of eaters) { lower(q, 'hunger', SC.meal.hunger); lower(q, 'thirst', SC.meal.thirst); q.state.mood = clamp(q.state.mood + SC.meal.mood); }
@@ -149,7 +148,7 @@
       if (Math.random() > (SC.chance.base + SC.chance.want * want) * (!ha && !hb ? SC.chance.pets_factor : 1)) continue;
       let kind, who, tgt;
       if (ha && hb) {
-        const sa = SMALL.includes(G.stage(a)), sb = SMALL.includes(G.stage(b));
+        const sa = G.stageIs(a, 'kid'), sb = G.stageIs(b, 'kid');
         if (sa !== sb) { kind = 'play'; who = sa ? b : a; tgt = sa ? a : b; } else { kind = 'chat'; who = a; tgt = b; }
       } else if (!ha && !hb) { kind = 'pets'; who = a; tgt = b; }
       else { kind = 'pet'; who = ha ? a : b; tgt = ha ? b : a; }

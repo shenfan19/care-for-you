@@ -17,7 +17,7 @@
   const DEFAULT_VOICE = { cat: 'cat', dog: 'dog', snake: 'snake', rabbit: 'rabbit', hamster: 'hamster', bird: 'bird', fish: 'fish', turtle: 'turtle', guineapig: 'rabbit', gecko: 'snake', hedgehog: 'hedgehog', duck: 'duck', ferret: 'ferret', axolotl: 'axolotl', chicken: 'chicken', orchid: 'plant', bamboo: 'plant', succulent: 'plant', flower: 'plant', tree: 'plant', cactus: 'plant' };
   const PLANTS = ['succulent', 'flower', 'tree', 'cactus', 'orchid', 'bamboo'];
   const NOCTURNAL = ['hamster', 'hedgehog', 'gecko'];
-  const CHILDLIKE = ['child', 'infant', 'toddler', 'teen'];
+  const ageVoice = v => Object.values(CY.content.STAGE_VOICE).includes(v);   /* 跟着年龄变的声线，见 content 的 STAGE_VOICE */
   const PRON_CODE = { he: 'm', she: 'f', it: 'n' };
 
   G.on = fn => G.listeners.push(fn);
@@ -93,7 +93,7 @@
       if (person.pronoun) person.pronoun = CY.content.pron(person.pronoun);
       const species = G.tpl.species[person.species];
       if (!species) { console.warn('找不到物种模板', person.species); return null; }
-      if (person.kind === 'human' && typeof person.age !== 'number') person.age = CY.content.AGE_OF_STAGE[person.age_stage] || G.E('game').person.default_age;
+      if (person.kind === 'human' && typeof person.age !== 'number') person.age = CY.content.ageOfStage(person.age_stage) || G.E('game').person.default_age;
       const state = Object.assign({ version: 1, needs: {}, mood: G.E('game').person.start_mood, frailty: G.E('game').person.start_frailty, last_seen: '', asked: [], heal: {} }, await store.readYaml(`people/${id}/state.yaml`));
       state.learn = Object.assign({ needy: (person.personality && person.personality.talkative) || G.E('game').person.talkative_default, resp: 0, n_resp: 0, kinds: {} }, state.learn);
       const story = Object.assign({ version: 1, arcs: {}, care_total: 0, cares_back_total: 0, revealed: false, nudge_done: 0, self_total: 0 }, await store.readYaml(`people/${id}/story.yaml`));
@@ -146,7 +146,8 @@
     G.tpl.persona = tyaml('templates/ai/persona.yaml');
     G.tpl.rules = (tyaml('templates/events/rules.yaml') || {}).rules || [];
     G.tpl.system = tyaml('templates/system.yaml') || {};
-    G.tpl.classes = (tyaml('templates/classes.yaml') || {}).classes || {};
+    G.tpl.classesDoc = tyaml('templates/classes.yaml') || { human_stages: [], classes: {} };
+    G.tpl.classes = G.tpl.classesDoc.classes || {};
     G.tpl.traits = (tyaml('templates/traits.yaml') || {}).traits || {};
     if (typeof G.world.money !== 'number') G.world.money = G.START_MONEY;
     if (G.loadCalendar) await G.loadCalendar();
@@ -172,7 +173,7 @@
       if (person.pronoun) person.pronoun = CY.content.pron(person.pronoun);
       const species = G.tpl.species[person.species];
       if (!species) { console.warn('找不到物种模板', person.species); return null; }
-      if (person.kind === 'human' && typeof person.age !== 'number') person.age = CY.content.AGE_OF_STAGE[person.age_stage] || G.E('game').person.default_age;
+      if (person.kind === 'human' && typeof person.age !== 'number') person.age = CY.content.ageOfStage(person.age_stage) || G.E('game').person.default_age;
       const state = Object.assign({ version: 1, needs: {}, mood: G.E('game').person.start_mood, frailty: G.E('game').person.start_frailty, last_seen: '', asked: [], heal: {} }, await store.readYaml(`people/${id}/state.yaml`));
       state.learn = Object.assign({ needy: (person.personality && person.personality.talkative) || G.E('game').person.talkative_default, resp: 0, n_resp: 0, kinds: {} }, state.learn);
       const story = Object.assign({ version: 1, arcs: {}, care_total: 0, cares_back_total: 0, revealed: false, nudge_done: 0, self_total: 0 }, await store.readYaml(`people/${id}/story.yaml`));
@@ -225,7 +226,8 @@
     G.tpl.persona = tyaml('templates/ai/persona.yaml');
     G.tpl.rules = (tyaml('templates/events/rules.yaml') || {}).rules || [];
     G.tpl.system = tyaml('templates/system.yaml') || {};
-    G.tpl.classes = (tyaml('templates/classes.yaml') || {}).classes || {};
+    G.tpl.classesDoc = tyaml('templates/classes.yaml') || { human_stages: [], classes: {} };
+    G.tpl.classes = G.tpl.classesDoc.classes || {};
     G.tpl.traits = (tyaml('templates/traits.yaml') || {}).traits || {};
     if (typeof G.world.money !== 'number') G.world.money = G.START_MONEY;
     if (G.loadCalendar) await G.loadCalendar();
@@ -254,7 +256,7 @@
     const human = species === 'human';
     const age = human ? (typeof spec.age === 'number' ? spec.age : typeof arch.age === 'number' ? arch.age : G.E('game').person.default_age) : undefined;
     let voice = spec.voice || arch.voice || DEFAULT_VOICE[species] || 'sibling';
-    if (human && CHILDLIKE.includes(voice)) voice = CY.content.STAGE_VOICE[CY.content.stageOf(age)] || voice;
+    if (human && ageVoice(voice)) voice = CY.content.STAGE_VOICE[CY.content.stageOf(age)] || voice;
     const person = {
       version: 2, id, active: true, name: spec.name || spec.roleText || arch.role || '', role: spec.roleText || arch.role || '',
       archetype: spec.arch || '', voice, pronoun: CY.content.pron(spec.pronoun || arch.pronoun || (human ? 'he' : 'it')),
@@ -300,7 +302,7 @@
       if (a && a.species === o.species) {
         o.archetype = patch.arch; o.card = patch.arch; o.role = CY.tOr('arch.' + patch.arch, a.role);
         if (o.name_auto) o.name_auto = patch.arch;
-        if (G.isHuman(p) && a.voice && !CHILDLIKE.includes(o.voice)) o.voice = a.voice;
+        if (G.isHuman(p) && a.voice && !ageVoice(o.voice)) o.voice = a.voice;
         o.lines = JSON.parse(JSON.stringify((a.dialogue && a.dialogue.lines) || {})); if (Object.keys(o.lines).length) o.lines_lang = 'zh-CN';
         if (a.help) { o.help = { efficiency: a.help.efficiency, interval: a.help.interval, role: a.help.role }; }
       }
@@ -313,7 +315,7 @@
     if (patch.cond_set !== undefined) { if (patch.cond_set && Object.keys(patch.cond_set).length) o.cond_set = JSON.parse(JSON.stringify(patch.cond_set)); else delete o.cond_set; }
     if (G.isHuman(p) && typeof patch.age === 'number') {
       o.age = Math.round(patch.age);
-      if (CHILDLIKE.includes(o.voice)) o.voice = CY.content.STAGE_VOICE[CY.content.stageOf(o.age)] || o.voice;
+      if (ageVoice(o.voice)) o.voice = CY.content.STAGE_VOICE[CY.content.stageOf(o.age)] || o.voice;
       p.voice = G.tpl.voices[o.voice] || p.voice;
     }
     await store.writeYaml(`people/${pid}/person.yaml`, o);
@@ -346,6 +348,7 @@
   G.isHuman = p => p.species.id === 'human';
   G.age = p => (typeof p.person.age === 'number' ? p.person.age : G.E('game').person.default_age);
   G.stage = p => (G.isHuman(p) ? CY.content.stageOf(G.age(p)) : 'adult');
+  G.stageIs = (p, attr) => G.isHuman(p) && CY.content.stageHas(G.stage(p), attr);   /* 人的阶段归类，属性见 classes.yaml 开头 */
   G.classKey = p => (G.isHuman(p) ? G.stage(p) : p.species.id);
   /* 性格特征：叠加起来影响需求速度、自理、作息、效果和心情 */
   G.traitMods = p => {
@@ -1016,7 +1019,7 @@
     const W0 = CY.world;
     let n = 0;
     for (const q of G.activePeople()) {
-      if (q === cook || !G.isHuman(q) || ['infant', 'toddler'].includes(G.stage(q)) || G.isSleeping(q) || G.flag(q, 'hospital') || G.flag(q, 'outing') || (W0 && W0.locationOf(q).place !== 'home')) continue;
+      if (q === cook || !G.stageIs(q, 'shares_meals') || G.isSleeping(q) || G.flag(q, 'hospital') || G.flag(q, 'outing') || (W0 && W0.locationOf(q).place !== 'home')) continue;
       const bo = G.shopBoost(q, a);
       for (const [k, v] of Object.entries(a.effect || {})) if (k in q.state.needs) q.state.needs[k] = clamp(q.state.needs[k] + v * scale * (v > 0 ? (bo.scale[k] || 1) : 1));
       if (bo.mood) q.state.mood = clamp(q.state.mood + bo.mood);

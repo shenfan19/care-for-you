@@ -2,10 +2,16 @@
 (function (CY) {
   const C = CY.content;
 
-  /* 年龄决定阶段：不满一岁是婴儿，一到三岁是幼儿，四到十二岁是儿童，十三到十七岁是少年，十八到六十四岁是成人，六十五岁起是老人 */
-  C.stageOf = years => (years < 1 ? 'infant' : years < 4 ? 'toddler' : years < 13 ? 'child' : years < 18 ? 'teen' : years < 65 ? 'adult' : 'elder');
+  /* 年龄决定阶段，分段和各阶段的归类写在 templates/classes.yaml：human_stages 从小到大，below_age 是到几岁为止。
+     游戏载入后读载入的模板（数据文件夹里的可以改），载入前读打包的模板 */
+  let packedClasses = null;
+  C.classesDoc = () => { const T = CY.game && CY.game.tpl; return T && T.classesDoc ? T.classesDoc : packedClasses || (packedClasses = jsyaml.load(CY.templatesPacked['templates/classes.yaml'])); };
+  C.humanStages = () => C.classesDoc().human_stages;
+  C.stageOf = years => { const d = C.classesDoc(), L = d.human_stages; for (const s of L) { const b = d.classes[s].below_age; if (b === undefined || years < b) return s; } return L[L.length - 1]; };
+  C.ageOfStage = s => { const c = C.classesDoc().classes[s]; return c ? c.typical_age : undefined; };
+  /* 某个阶段有没有某个归类属性，比如 baby，caregiver，见 classes.yaml 开头的说明；不是人的阶段一律没有 */
+  C.stageHas = (stage, attr) => { const c = C.classesDoc().classes[stage]; return !!(c && C.classesDoc().human_stages.includes(stage) && c[attr]); };
   C.STAGE_VOICE = { infant: 'infant', toddler: 'toddler', child: 'child', teen: 'teen' };
-  C.AGE_OF_STAGE = { infant: 0.5, toddler: 2, child: 7, teen: 15, adult: 35, elder: 75 };
 
   /* ---------- 声线 ---------- */
   const V = C.voices;

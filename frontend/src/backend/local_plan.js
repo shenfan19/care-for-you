@@ -15,7 +15,6 @@
   };
   const sameRoom = (a, b) => a.location.place === b.location.place && a.location.room === b.location.room;
   const busy = q => q.sleeping || q.flags.hospital || q.flags.outing || q.flags.offduty;
-  const GO_ALONE = ['teen', 'adult', 'elder'];
 
   /* 一行愿望表是否适用于这个人 */
   const rowFits = (row, ps, hour) => {
@@ -64,7 +63,7 @@
       if (!ps.protagonist && ps.want) {
         if (Math.random() < Math.min(1, R.go_rate_per_hour * scale * hours)) {
           const act = ps.want.action;
-          const t = wpick(targets(ps, q => q.id === ps.id ? ps.species === 'human' && GO_ALONE.includes(ps.stage) : !q.protagonist && !!q.abilities.help && !has(ps.id, q.id, act)));
+          const t = wpick(targets(ps, q => q.id === ps.id ? ps.species === 'human' && CY.content.stageHas(ps.stage, 'go_alone') : !q.protagonist && !!q.abilities.help && !has(ps.id, q.id, act)));
           if (t) { strategies.push({ from: ps.id, to: t.q.id, kind: 'go', action: act }); continue; }
         }
       }

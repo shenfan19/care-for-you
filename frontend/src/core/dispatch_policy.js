@@ -65,7 +65,7 @@
   const plan = (S, Cin) => {
     const C = Cin;
     const ix = q => S.people.indexOf(q);
-    const cg = S.people.filter(q => ['adult', 'elder'].includes(q.stage) && !q.lead && !q.away && !q.bedridden && !q.watch);
+    const cg = S.people.filter(q => q.caregiver && !q.lead && !q.away && !q.bedridden && !q.watch);
     const fat = q => effFatigue(C, q), tr = q => tier(C, q);
     const load = {}, watch = {}, wake = [], sleep = [], tasks = [], unmet = [], unheard = [], depleted = [];
     /* 派人的代价 = F + 叫醒代价 + 已盯人数 × load_cost + 手忙代价 − 同房间奖励 − 现任粘性 − primary_bonus × 听见的灵敏度，越小越优先 */
@@ -115,7 +115,7 @@
   /* ---------- 硬约束核对：外部决策（后端，AI）进来必须过这一关，不合规整份丢掉，回到本地规则 ---------- */
   const validate = (raw, S, Cin) => {
     const C = Cin;
-    const cg = new Set(S.people.filter(q => ['adult', 'elder'].includes(q.stage) && !q.lead && !q.away && !q.bedridden && !q.watch).map(q => q.id));
+    const cg = new Set(S.people.filter(q => q.caregiver && !q.lead && !q.away && !q.bedridden && !q.watch).map(q => q.id));
     const byId = {}; for (const q of S.people) byId[q.id] = q;
     let ok = !!raw && typeof raw === 'object' && raw.watch && Array.isArray(raw.tasks) && Array.isArray(raw.wake) && Array.isArray(raw.sleep);
     if (ok) {

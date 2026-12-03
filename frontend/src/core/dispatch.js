@@ -26,7 +26,7 @@
   /* ---------- 上游：游戏状态到快照 ---------- */
   D.snapshot = () => {
     const C = cfg(), now = G.world.game_minutes, W = CY.world;
-    const eaters = G.activePeople().filter(q => G.isHuman(q) && !['infant', 'toddler'].includes(G.stage(q)) && !G.isSleeping(q) && !G.playerControls(q));
+    const eaters = G.activePeople().filter(q => G.stageIs(q, 'shares_meals') && !G.isSleeping(q) && !G.playerControls(q));
     const mealT = D.state.mealT === undefined ? -1e9 : D.state.mealT;
     return {
       t: now, night: !!G.isNight(), duty: Object.assign({}, D.state.duty), feeding: G.world.feeding || 'formula',
@@ -39,7 +39,7 @@
           /* watch，dep，night_help 由阶段和疾病数据决定；roll 每人每步掷一个，策略自己不掷骰子 */
           watch: !controlled && (C.watch_stages.includes(st) || cds.some(c => c.needs_watch)), cries: !!G.classOf(p).cries, cry_at: G.classOf(p).cry_at, night_help: cds.some(c => c.night_help),
           role: p.person.archetype || p.person.card || '', roll: Math.random(),
-          id: p.id, stage: st, lactating: C.lactating.includes(p.person.archetype || p.person.card || ''), dep: !controlled && (!!G.classOf(p).needs_caregiver || cds.some(c => c.dispatch_care)),
+          id: p.id, stage: st, caregiver: G.stageIs(p, 'caregiver'), lactating: C.lactating.includes(p.person.archetype || p.person.card || ''), dep: !controlled && (!!G.classOf(p).needs_caregiver || cds.some(c => c.dispatch_care)),
           lead: !G.canAutoAct(p), asleep: G.isSleeping(p), bedridden: !!G.bedridden(p),
           away: !!(G.flag(p, 'hospital') || G.flag(p, 'outing') || loc.place !== 'home'), room: loc.room,
           fatigue: needs.rest === undefined ? 0 : needs.rest, needs, urgency: G.urgency(p), hands: (D.state.hands[p.id] || 0) > now,

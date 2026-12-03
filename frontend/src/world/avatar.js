@@ -298,7 +298,7 @@ let beanUid = 0;
 /* 穿衣小豆：上半肤色，下半衣服，有手有脚 */
 function beanDraw(o) {
   const id = 'bn' + (beanUid++), B = BEAN_STAGE[o.stage], w = B.w, h = B.h, bot = 122, top = bot - h, cx = 50, L = cx - w / 2, R = cx + w / 2;
-  const sk = SKIN[o.skin] || SKIN[1], hc = HAIR[o.hair] || HAIR.black, cloth = o.cloth, small = ['infant', 'toddler', 'child'].includes(o.stage);
+  const sk = SKIN[o.skin] || SKIN[1], hc = HAIR[o.hair] || HAIR.black, cloth = o.cloth, small = CY.content.stageHas(o.stage, 'small_body');
   const r1 = Math.min(h * 0.5, w * 0.62), y1 = top + r1, y2 = bot - h * 0.12;
   const shape = `M${L} ${y1} A${w / 2} ${r1} 0 0 1 ${R} ${y1} L${R} ${y2} Q${R} ${bot} ${R - w * 0.22} ${bot} L${L + w * 0.22} ${bot} Q${L} ${bot} ${L} ${y2}Z`;
   const eyeY = top + r1 * 0.98, eyeDx = Math.min(11, w * 0.2), mood = o.mood;

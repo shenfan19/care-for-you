@@ -30,7 +30,6 @@
     return best;
   };
   const goAction = (p, id) => { const a = G.actionsOf(p)[id]; return a && a.outing ? a : null; };
-  const GO_ALONE = ['teen', 'adult', 'elder'];
   const valid = e => {
     const from = G.get(e.from), to = G.get(e.to);
     if (!from || !to || G.playerControls(from) || G.playerControls(to)) return false;
@@ -39,7 +38,7 @@
     if (e.kind === 'self') return to === from && !!G.selfActFor(from, e.need);
     if (e.kind === 'go' && e.to === e.from && G.needsEscort(from)) return false;   /* 要人陪的人不会自己出门 */
     if (e.kind === 'go' && G.legsBad(from) && !G.unlocked('wheelchair')) return false;
-    if (e.kind === 'go') return !!goAction(from, e.action) && (to === from ? G.isHuman(from) && GO_ALONE.includes(G.stage(from)) : G.canHelp(to));
+    if (e.kind === 'go') return !!goAction(from, e.action) && (to === from ? G.stageIs(from, 'go_alone') : G.canHelp(to));
     return false;
   };
 
@@ -67,7 +66,7 @@
 
   /* ---------- 对方此刻愿不愿意：看自己的状态 ---------- */
   /* 帮忙概率表：帮手是谁（卡片或年龄阶段），被帮的是谁（宝宝，宠物，其他），帮手身体好不好，查 system.yaml 里的表；表里没有的组合用 base */
-  const targetKind = p => (!G.isHuman(p) ? 'pet' : ['infant', 'toddler'].includes(G.stage(p)) ? 'baby' : 'other');
+  const targetKind = p => (!G.isHuman(p) ? 'pet' : G.stageIs(p, 'baby') ? 'baby' : 'other');
   G.helpRow = (helper, target) => {
     const tk = targetKind(target), arch = helper.person.archetype || helper.person.card || '', st = G.stage(helper);
     return (cfg().respond.table).find(r => r.target === tk && ((r.helper.arch && r.helper.arch.includes(arch)) || (r.helper.stage && r.helper.stage.includes(st)))) || null;

@@ -9,6 +9,7 @@
 - 网站部署时由 Cloudflare 运行 `node tools/predeploy.js`，自动把卡片和配置的 YAML 打包成页面读取的脚本，检查不通过就不部署。
 - 打包配置时把换行统一成 LF，Windows 和 Linux 上打出的脚本完全一致。
 - 内置后台挑闲聊台词的日程与几率、生成角色卡时的默认值（房间喜好、爱动程度、起始健康度、主动帮忙）、AI 的人设与技能都改为数据文件夹里可改的 YAML；设置里新增 AI 的 temperature 和 max_tokens。游戏表现不变。
+- 年龄阶段的分段（几岁算幼儿、儿童、少年、成人、老人）和各阶段能做什么（当主角、主动帮忙、当看护人、自己出门、上班上学等）写进 classes.yaml，可以在数据文件夹里改。游戏表现不变。
 
 ### English
 
@@ -17,6 +18,7 @@
 - Cloudflare now runs `node tools/predeploy.js` when it deploys the site: it packs the card and config YAML into the scripts the page loads and stops the deployment if a check fails.
 - Config packing normalizes line endings to LF, so Windows and Linux produce the same scripts.
 - The idle-line schedule and chances of the built-in backend, the defaults used when character cards are generated (room preferences, restlessness, starting health, helping) and the AI persona and skills are now editable YAML in the data folder; settings gain AI `temperature` and `max_tokens`. Gameplay is unchanged.
+- Age stage boundaries and what each stage can do (lead, help on their own, act as a caregiver, go out alone, go to work or school, and so on) are now written in `classes.yaml` and can be edited in the data folder. Gameplay is unchanged.
 
 ## 0.73.2, 2026-11-19
 

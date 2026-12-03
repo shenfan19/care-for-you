@@ -1,15 +1,24 @@
-version: 12
+version: 13
 # routine 是真实生活的作息：起床 wake，睡觉 bed，午睡 nap，三餐 meals，洗澡 bath，单位小时，spread 是每个人偏离这张表的小时数上限。婴儿不在此列，按自己的节奏。
 # 不同类别的人和动物在没人管的时候表现不同。婴儿完全不能自理，会哭闹，老人能自己吃饭睡觉，花草不会说话但会慢慢蔫掉。
 # wake_except：夜里算"睡不着"时不算的需求，默认只有疲倦，成人和老人累到极点照样睡得着，婴儿写空，累过头会哭闹睡不着。
 # 这是过渡性的字段，以后要被更深层的机制取代：由觉醒（压力，焦虑，夜里要照顾）决定入睡快慢和睡得深浅。在那之前也可以留给其他临时的或特殊的机制，比如必须有人醒着看着婴儿。
+# 人的年龄阶段：human_stages 从小到大排，below_age 是这个阶段到几岁为止（不含），最后一个阶段没有上限；typical_age 是旧存档只记了阶段没记年龄时补上的年龄。
+# 阶段的归类写成类别上的属性，代码只读属性，不写阶段列表。没写的属性当作否。
+#   baby 婴幼儿：算作宝宝来照顾，出门坐婴儿车，在游戏垫上玩，大人会往宝宝在的房间去
+#   shares_meals 和全家一起吃饭，做饭和买菜加餐都算上；can_help 可以设成会主动帮忙的人；can_lead 可以当主角
+#   go_alone 能自己出门；watches_home 在家时算有人看家，也会被哭着要人的宝宝吸引过去；caregiver 能当看护人，看护调度从这些人里排班，宝宝在游戏垫上时也会过去陪
+#   shares_load 心情不差时帮主角分担家务压力；can_go_away 可以设成白天上班或上学离家
+#   kid 和大人一起时是被陪着玩的一方；small_body 画成小个子；minor 未成年，家里有这样的人算有孩子
+#   random_conditions 随机生成家庭时这个阶段可能带的病
+human_stages: [infant, toddler, child, teen, adult, elder]
 classes:
-  infant: { urgency: 3.0, self_care: 0, cries: true, cry_at: 0.8, wake_at: 0.9, wake_except: [], sleep_cycle: [180, 120], nag: 15, needs_caregiver: true }
-  toddler: { urgency: 2.4, self_care: 0.05, cries: true, cry_at: 0.8, nag: 20, needs_caregiver: true, routine: { wake: 7.0, bed: 20.5, nap: [12.5, 14.5], meals: [7.5, 12.0, 18.0], bath: 19.5, spread: 0.4 } }
-  child: { urgency: 1.5, self_care: 0.35, needs_caregiver: true, routine: { wake: 6.8, bed: 21.0, meals: [7.2, 12.0, 18.0], bath: 20.0, spread: 0.5 } }
-  teen: { urgency: 1.0, self_care: 0.7, routine: { wake: 7.0, bed: 23.0, meals: [7.3, 12.3, 18.3], bath: 21.5, spread: 0.7 } }
-  adult: { urgency: 0.8, self_care: 0.9, routine: { wake: 6.5, bed: 22.5, meals: [7.3, 12.3, 18.5], bath: 21.0, spread: 0.6 } }
-  elder: { urgency: 1.6, self_care: 0.6, bedrest: [0.8, 0.55], legs_frailty: 0.5, routine: { wake: 5.8, bed: 21.5, nap: [13.0, 14.5], meals: [7.0, 12.0, 17.5], bath: 20.0, spread: 0.4 } }
+  infant: { typical_age: 0.5, below_age: 1, baby: true, kid: true, small_body: true, minor: true, urgency: 3.0, self_care: 0, cries: true, cry_at: 0.8, wake_at: 0.9, wake_except: [], sleep_cycle: [180, 120], nag: 15, needs_caregiver: true }
+  toddler: { typical_age: 2, below_age: 4, baby: true, kid: true, small_body: true, minor: true, urgency: 2.4, self_care: 0.05, cries: true, cry_at: 0.8, nag: 20, needs_caregiver: true, routine: { wake: 7.0, bed: 20.5, nap: [12.5, 14.5], meals: [7.5, 12.0, 18.0], bath: 19.5, spread: 0.4 } }
+  child: { typical_age: 7, below_age: 13, shares_meals: true, can_help: true, can_lead: true, can_go_away: true, kid: true, small_body: true, minor: true, random_conditions: [asthma, eczema, allergy, cold], urgency: 1.5, self_care: 0.35, needs_caregiver: true, routine: { wake: 6.8, bed: 21.0, meals: [7.2, 12.0, 18.0], bath: 20.0, spread: 0.5 } }
+  teen: { typical_age: 15, below_age: 18, shares_meals: true, can_help: true, can_lead: true, go_alone: true, watches_home: true, shares_load: true, can_go_away: true, minor: true, random_conditions: [asthma, eczema, allergy, cold], urgency: 1.0, self_care: 0.7, routine: { wake: 7.0, bed: 23.0, meals: [7.3, 12.3, 18.3], bath: 21.5, spread: 0.7 } }
+  adult: { typical_age: 35, below_age: 65, shares_meals: true, can_help: true, can_lead: true, go_alone: true, watches_home: true, caregiver: true, shares_load: true, can_go_away: true, random_conditions: [depress, hypertension, asthma, allergy], urgency: 0.8, self_care: 0.9, routine: { wake: 6.5, bed: 22.5, meals: [7.3, 12.3, 18.5], bath: 21.0, spread: 0.6 } }
+  elder: { typical_age: 75, shares_meals: true, can_help: true, can_lead: true, go_alone: true, watches_home: true, caregiver: true, random_conditions: [diabetes, hypertension, arthritis, heart, nocturia, forgetful, parkinson], urgency: 1.6, self_care: 0.6, bedrest: [0.8, 0.55], legs_frailty: 0.5, routine: { wake: 5.8, bed: 21.5, nap: [13.0, 14.5], meals: [7.0, 12.0, 17.5], bath: 20.0, spread: 0.4 } }
   cat: { urgency: 1.0, self_care: 0.3, nag: 40 }
   dog: { urgency: 1.1, self_care: 0.1, nag: 35 }
   rabbit: { urgency: 1.0, self_care: 0.1 }

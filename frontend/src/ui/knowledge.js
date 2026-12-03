@@ -113,7 +113,7 @@
     for (const a of Object.values(allActions()).sort((x, y) => actLabel(x).localeCompare(actLabel(y)))) list.push({ id: 'act:' + a.id, group: 'actions', title: actLabel(a), icon: '', body: () => actBody(a) });
     for (const it of G.SHOP) list.push({ id: 'item:' + it.id, group: 'items', title: itemName(it.id), icon: it.icon, body: () => itemBody(it.id) });
     for (const c of Object.keys(G.tpl.conditions || {})) list.push({ id: 'cond:' + c, group: 'conds', title: CY.tOr('cond.' + c, (G.tpl.conditions[c] || {}).label || c), icon: '🩺', body: () => condBody(c) });
-    for (const s of ['infant', 'toddler', 'child', 'teen', 'adult', 'elder']) list.push({ id: 'stage:' + s, group: 'stages', title: stageName(s), icon: '', body: () => stageBody(s) });
+    for (const s of CY.content.humanStages()) list.push({ id: 'stage:' + s, group: 'stages', title: stageName(s), icon: '', body: () => stageBody(s) });
     for (const s of SYS) list.push({ id: 'sys:' + s, group: 'sys', title: pick(sysTitle[s]), icon: '', body: () => pick(sysArticles()[s]) });
     const fo = R.items.find(i => i.id === 'focus'), F = G.FOCUS || { floor: 0.2, minutes: 20 };
     if (fo) list.push({ id: 'sys:focus', group: 'sys', title: t('know.focus'), icon: '', body: () => `<p>${badge(fo.status)}</p>` + field('game', `${Math.round(F.floor * 100)}% → 100% / ${F.minutes} min`) + `<p>${esc(pick(fo.real))}</p><p class="mute">${esc(pick(fo.note))}</p>${refsHtml(fo)}` });
