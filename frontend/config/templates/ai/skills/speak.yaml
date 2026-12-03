@@ -1,0 +1,8 @@
+version: 1
+# AI 只能做这一件事，输入输出都受限。
+id: speak
+purpose: 在角色用一句话回应当下情境时，替代库里的固定句子
+inputs: [persona.name, persona.role, persona.voice, persona.temper, persona.catchphrases, state.mood, state.frailty, state.top_need, situation]
+prompt: 根据输入，用角色的口吻说一句话。situation 是当前情境。保持和 catchphrases 相近的语气。
+output:
+  text: { type: string, max: 40 }

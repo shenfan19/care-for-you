@@ -37,17 +37,17 @@
     for (const n in p.state.flags || {}) { const f = p.state.flags[n]; if (f.until === undefined || f.until > now) flags[n] = Object.assign({}, f); }
     const loc = W ? W.locationOf(p) : { place: 'home', room: 'living' };
     return {
-      id: p.id, card: p.person.card || p.person.archetype || '', health: +(1 - p.state.frailty).toFixed(4), name: opts.names ? p.person.name : '', species: p.species.id, stage: G.classKey(p), age: G.isHuman(p) ? +G.age(p).toFixed(2) : null, age_band: G.ageBand(p),
-      mood: +p.state.mood.toFixed(4), frailty: +p.state.frailty.toFixed(4), needs: Object.fromEntries(Object.entries(p.state.needs).map(([k, v]) => [k, +v.toFixed(4)])),
+      id: p.id, card: p.person.card || p.person.archetype || '', health: +(1 - p.state.frailty).toFixed(4), name: opts.names ? p.person.name : '', species: p.species.id, stage: G.classKey(p), age: G.isHuman(p) ? +G.age(p).toFixed(2) : null, age_band: G.ageBand(p),   /* const-ok 协议的精度与长度上限，见 docs 的协议说明 */
+      mood: +p.state.mood.toFixed(4), frailty: +p.state.frailty.toFixed(4), needs: Object.fromEntries(Object.entries(p.state.needs).map(([k, v]) => [k, +v.toFixed(4)])),   /* const-ok 协议的精度与长度上限，见 docs 的协议说明 */
       conditions: (p.person.conditions || []).slice(), cond_set: p.person.cond_set ? JSON.parse(JSON.stringify(p.person.cond_set)) : {}, traits: (p.person.traits || []).slice(), voice: p.person.voice, flags,
-      rate_mult: P.rateMult(p), mood_offset: +G.traitMods(p).mood_offset.toFixed(3), frailty_mult: +G.traitMods(p).frailty.toFixed(3),
+      rate_mult: P.rateMult(p), mood_offset: +G.traitMods(p).mood_offset.toFixed(3), frailty_mult: +G.traitMods(p).frailty.toFixed(3),   /* const-ok 协议的精度与长度上限，见 docs 的协议说明 */
       sleeping: G.isSleeping(p), protagonist: G.protagonist() === p, abilities: P.abilities(p), want: G.wants && G.wants[p.id] ? Object.assign({}, G.wants[p.id]) : null, location: { place: loc.place, room: loc.room }, care_total: p.story.care_total || 0, counters: Object.assign({}, p.story.counters), seen: Object.assign({}, p.story.seen),
     };
   };
   /* 这个角色每个需求的个性化速率倍数：性格的倍数乘角色卡的 need_rate。基础速率不发，由后端的类按年龄阶段和物种自己定 */
   P.rateMult = p => {
     const m = CY.game.traitMods(p).rate, nr = p.person.need_rate || {}, out = {};
-    for (const k in p.state.needs) out[k] = +((m[k] || 1) * (nr[k] || 1)).toFixed(3);
+    for (const k in p.state.needs) out[k] = +((m[k] || 1) * (nr[k] || 1)).toFixed(3);   /* const-ok 协议的精度与长度上限，见 docs 的协议说明 */
     return out;
   };
   P.world = () => {
@@ -81,7 +81,7 @@
       if (r.needs && typeof r.needs === 'object') { o.needs = {}; for (const k in r.needs) if (typeof r.needs[k] === 'number') o.needs[str(k, 24)] = clamp(r.needs[k], 0, 1); }
       if (typeof r.mood === 'number') o.mood = clamp(r.mood, 0, 1);
       if (typeof r.frailty === 'number') o.frailty = clamp(r.frailty, 0, 1);
-      if (r.want && typeof r.want === 'object' && typeof r.want.action === 'string') o.want = { id: str(r.want.id, 32), action: str(r.want.action, 24) };
+      if (r.want && typeof r.want === 'object' && typeof r.want.action === 'string') o.want = { id: str(r.want.id, 32), action: str(r.want.action, 24) };   /* const-ok 协议的精度与长度上限，见 docs 的协议说明 */
       out.states.push(o);
     }
     for (const s of Array.isArray(plan && plan.strategies) ? plan.strategies : []) {
@@ -102,26 +102,26 @@
       switch (d.op) {
         case 'flag_set':
           o.name = str(d.name, 24); if (!o.name) continue;
-          o.minutes = clamp(num(d.minutes), 0, 43200);
+          o.minutes = clamp(num(d.minutes), 0, 43200);   /* const-ok 协议的精度与长度上限，见 docs 的协议说明 */
           if (d.value !== undefined) o.value = str(String(d.value), 24);
           if (d.place) { if (!(W && W.PLACES[d.place])) continue; o.place = d.place; o.room = W.PLACES[d.place].rooms[d.room] ? d.room : Object.keys(W.PLACES[d.place].rooms)[0]; o.mode = ['stand', 'sleep', 'cradle'].includes(d.mode) ? d.mode : 'stand'; }
           break;
-        case 'move': if (!(W && W.PLACES.home.rooms[d.room])) continue; o.room = d.room; o.minutes = clamp(num(d.minutes) || 1, 0.2, 30); break;
+        case 'move': if (!(W && W.PLACES.home.rooms[d.room])) continue; o.room = d.room; o.minutes = clamp(num(d.minutes) || 1, 0.2, 30); break;   /* const-ok 协议的精度与长度上限，见 docs 的协议说明 */
         case 'flag_clear': o.name = str(d.name, 24); if (!o.name) continue; break;
         case 'need_set': o.need = str(d.need, 24); o.value = clamp(num(d.value), 0, 1); break;
         case 'mood_set': case 'frailty_set': o.value = clamp(num(d.value), 0, 1); break;
         case 'need': o.need = str(d.need, 24); o.delta = clamp(num(d.delta), -1, 1); break;
         case 'mood': case 'frailty': o.delta = clamp(num(d.delta), -1, 1); break;
-        case 'condition_add': case 'condition_remove': o.id = str(d.id, 32); if (!G.tpl.conditions[o.id]) continue; break;
-        case 'seen': o.name = str(d.name, 48); if (!o.name) continue; break;
+        case 'condition_add': case 'condition_remove': o.id = str(d.id, 32); if (!G.tpl.conditions[o.id]) continue; break;   /* const-ok 协议的精度与长度上限，见 docs 的协议说明 */
+        case 'seen': o.name = str(d.name, 48); if (!o.name) continue; break;   /* const-ok 协议的精度与长度上限，见 docs 的协议说明 */
         case 'counter': o.name = str(d.name, 24); if (!o.name) continue; o.delta = clamp(Math.round(num(d.delta)), -100, 100); break;
         case 'log':
           o.type = P.LOG_TYPES.includes(d.type) ? d.type : 'event';
-          if (typeof d.text === 'string') o.text = d.text.slice(0, 240); else if (typeof d.key === 'string') { o.key = d.key.slice(0, 48); o.args = d.args && typeof d.args === 'object' ? d.args : {}; } else continue;
+          if (typeof d.text === 'string') o.text = d.text.slice(0, 240); else if (typeof d.key === 'string') { o.key = d.key.slice(0, 48); o.args = d.args && typeof d.args === 'object' ? d.args : {}; } else continue;   /* const-ok 协议的精度与长度上限，见 docs 的协议说明 */
           break;
         case 'say':
           o.kind = P.SAY_KINDS.includes(d.kind) ? d.kind : 'soft';
-          if (typeof d.text === 'string') o.text = d.text.slice(0, 240); else if (typeof d.tkey === 'string') o.tkey = d.tkey.slice(0, 48); else if (typeof d.group === 'string' && typeof d.key === 'string') { o.group = d.group.slice(0, 24); o.key = d.key.slice(0, 48); } else continue;
+          if (typeof d.text === 'string') o.text = d.text.slice(0, 240); else if (typeof d.tkey === 'string') o.tkey = d.tkey.slice(0, 48); else if (typeof d.group === 'string' && typeof d.key === 'string') { o.group = d.group.slice(0, 24); o.key = d.key.slice(0, 48); } else continue;   /* const-ok 协议的精度与长度上限，见 docs 的协议说明 */
           break;
         default: continue;
       }

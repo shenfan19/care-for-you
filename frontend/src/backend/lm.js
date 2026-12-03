@@ -10,7 +10,7 @@
 (function (CY) {
   const HERE = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : null;   /* 动态 import 的相对路径要从这个脚本算 */
   const LM = CY.lm = { ready: false, error: null, lib: null, engine: null, loading: false };
-  const MAX_SUBSTEP_H = 0.25, MAX_SUBSTEPS = 720, RESYNC_EPS = 0.004;   /* 快照里的数保留四位小数，比这大的差就是游戏自己动了它 */
+  const MAX_SUBSTEP_H = 0.25, MAX_SUBSTEPS = 720, RESYNC_EPS = 0.004;   /* 快照里的数保留四位小数，比这大的差就是游戏自己动了它 */   /* const-ok 积分与读数的技术参数 */
   const FUNCS = { min: Math.min, max: Math.max, abs: Math.abs, exp: Math.exp, log: Math.log, sqrt: Math.sqrt, pow: Math.pow, floor: Math.floor, tanh: Math.tanh, sin: Math.sin, cos: Math.cos };
   const pymod = (a, b) => a - b * Math.floor(a / b);
 
@@ -171,7 +171,7 @@
 
   /* ---------- 一个角色的积分状态 ---------- */
   const signature = (snap, mode) => [mode, snap.species, snap.stage, [...(snap.conditions || [])].sort().join(','), JSON.stringify(snap.cond_set || {})].join('|');
-  const HISTORY_EVERY_H = 1 / 6, HISTORY_KEEP = 288;
+  const HISTORY_EVERY_H = 1 / 6, HISTORY_KEEP = 288;   /* const-ok 积分与读数的技术参数 */
   /* 区间 [a, a+la) 和 [b, b+lb) 的重叠长度，包括跨午夜的情形 */
   const overlap = (a, la, b, lb) => { let best = 0; for (const k of [-24, 0, 24]) best = Math.max(best, Math.min(a + la, b + k + lb) - Math.max(a, b + k)); return Math.max(0, best); };
   /* 重叠比例：贴着 0 或 1 的当作 0 或 1，积分钟上累积的浮点误差不该让一餐饭少算一点，也不该让阈值判断翻转 */
@@ -199,7 +199,7 @@
       this.units = null; this.windows = []; this.natClock = {}; this.history = {}; this.measured = {}; this.lastHistH = -1; this.lastEnv = null; this.revealNow = new Set();
     }
     activeModels() { return this.eligible.filter(m => this.active.has(m.name)); }
-    gameValue(name, snap) { return name === 'mood' ? (snap.mood !== undefined ? snap.mood : 0.5) : name === 'frailty' ? (snap.frailty !== undefined ? snap.frailty : 0) : (snap.needs || {})[name]; }
+    gameValue(name, snap) { return name === 'mood' ? (snap.mood !== undefined ? snap.mood : 0.5) : name === 'frailty' ? (snap.frailty !== undefined ? snap.frailty : 0) : (snap.needs || {})[name]; }   /* const-ok 积分与读数的技术参数 */
     libVar(name) { for (const m of this.lib.models) if (name in m.vars) return m.vars[name]; throw new Error(name); }
     sync(snap) {
       for (const n in this.drives) {
@@ -242,14 +242,14 @@
         for (const m of nat) {
           const F = m.fixedStepH; if (!(m.name in this.natClock)) this.natClock[m.name] = clock0;
           let guard = 0;
-          while (this.natClock[m.name] + F <= this.clockH + 1e-9 && guard++ < MAX_SUBSTEPS * 4) {
+          while (this.natClock[m.name] + F <= this.clockH + 1e-9 && guard++ < MAX_SUBSTEPS * 4) {   /* const-ok 积分与读数的技术参数 */
             this.substep(env, F, pymod(hour0 + (this.natClock[m.name] - clock0), 24), wd, [m], this.natClock[m.name]);
             this.natClock[m.name] += F;
           }
         }
         this.stepCores(units, env, dt, hour0, wd, clock0);
         this.ageH += dt;
-        const keep = Math.max(0, ...nat.map(m => m.fixedStepH)) + 0.01;
+        const keep = Math.max(0, ...nat.map(m => m.fixedStepH)) + 0.01;   /* const-ok 积分与读数的技术参数 */
         this.windows = this.windows.filter(w => w.until + keep > this.clockH);
       }
       const evalEnv = this.evaluate(snap);
@@ -330,15 +330,15 @@
         let band = null;
         if (shown !== null) { for (const b of r.bands || []) if (b.upto === undefined || shown <= b.upto) { band = b; break; } }
         out.push({ cond: m.condition, id: r.id, label: r.label || r.id, label_en: r.label_en || null, unit: r.unit || '', scale: r.scale || null, decimals: r.decimals !== undefined ? r.decimals : 0, reveal_by: r.reveal_by, value: shown, live, measured: meas, tone: band ? band.tone : null, word: band ? band.word : null, word_en: band ? band.word_en || null : null,
-          history: hist.slice(-144).map(x => x[1]), trend: hist.length > 6 ? Math.sign(hist[hist.length - 1][1] - hist[hist.length - 7][1]) : 0 });
+          history: hist.slice(-144).map(x => x[1]), trend: hist.length > 6 ? Math.sign(hist[hist.length - 1][1] - hist[hist.length - 7][1]) : 0 });   /* const-ok 积分与读数的技术参数 */
       }
       return out;
     }
     baseEnv(snap) {
       const env = Object.assign({}, this.params), flags = snap.flags || {}, needs = snap.needs || {}, mult = snap.rate_mult || {};
       Object.assign(env, {
-        asleep: snap.sleeping ? 1 : 0, awake: snap.sleeping ? 0 : 1, age: snap.age !== undefined && snap.age !== null ? Number(snap.age) : 30, health: 1 - Number(snap.frailty || 0),
-        inpatient: flags.hospital ? 1 : 0, is_human: this.kind === 'human' ? 1 : 0, is_animal: this.kind === 'animal' ? 1 : 0, is_plant: this.kind === 'plant' ? 1 : 0, mood_now: Number(snap.mood !== undefined ? snap.mood : 0.5),
+        asleep: snap.sleeping ? 1 : 0, awake: snap.sleeping ? 0 : 1, age: snap.age !== undefined && snap.age !== null ? Number(snap.age) : 30, health: 1 - Number(snap.frailty || 0),   /* const-ok 积分与读数的技术参数 */
+        inpatient: flags.hospital ? 1 : 0, is_human: this.kind === 'human' ? 1 : 0, is_animal: this.kind === 'animal' ? 1 : 0, is_plant: this.kind === 'plant' ? 1 : 0, mood_now: Number(snap.mood !== undefined ? snap.mood : 0.5),   /* const-ok 积分与读数的技术参数 */
       });
       env.mood_offset = (this.params.mood_offset || 0) + Number(snap.mood_offset || 0);
       env.frailty_vuln = (this.params.frailty_vuln !== undefined ? this.params.frailty_vuln : 1) * Number(snap.frailty_mult !== undefined ? snap.frailty_mult : 1);

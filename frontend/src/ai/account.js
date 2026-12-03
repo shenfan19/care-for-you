@@ -38,7 +38,7 @@
     },
     async key(pass, salt) {
       const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
-      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);   /* const-ok 密钥派生的密码学参数 */
     },
     /* 上传：只传存档的加密结果，由玩家点击触发 */
     async uploadSave(cfg, pass) {

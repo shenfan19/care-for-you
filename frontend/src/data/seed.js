@@ -8,28 +8,9 @@
   const C = CY.content;
   const dump = o => jsyaml.dump(o, { lineWidth: -1, noRefs: true, skipInvalid: true });
 
-  /* AI 接入：人设规则和技能清单。引擎只允许 AI 做这里列出的事，输出必须符合 output 的限制。 */
-  const aiPersona = {
-    version: 1,
-    system: '你在为一个照顾类桌面小游戏写角色台词。你只写角色的话，不扮演任何真实存在或已故的具体的人，不给医疗建议，不评价玩家，不说教。中文，口语，短句。只输出 JSON。',
-    forbidden_patterns: ['我是真的', '我就是你', '去世', '遗言', '诊断', '处方', '吃[0-9]+(毫克|片)', '你应该看医生'],
-  };
-  const aiSkills = {
-    speak: {
-      version: 1, id: 'speak', purpose: '在角色用一句话回应当下情境时，替代库里的固定句子',
-      inputs: ['persona.name', 'persona.role', 'persona.voice', 'persona.temper', 'persona.catchphrases', 'state.mood', 'state.frailty', 'state.top_need', 'situation'],
-      prompt: '根据输入，用角色的口吻说一句话。situation 是当前情境。保持和 catchphrases 相近的语气。',
-      output: { text: { type: 'string', max: 40 } },
-    },
-    adapt: {
-      version: 1, id: 'adapt', purpose: '根据近期互动提出对角色性格参数的小幅调整建议',
-      inputs: ['persona.name', 'persona.voice', 'learn', 'recent_counts'],
-      prompt: '根据 learn 和 recent_counts，给出 needy 的调整量。',
-      output: { needy_delta: { type: 'number', min: -0.05, max: 0.05 } },
-    },
-  };
+  /* AI 接入的人设规则和技能清单在 templates/ai 下，和其他模板一样打包进来 */
 
-  const CV = 5;   /* 内容文件的版本，内置内容更新了就加一，数据文件夹里旧版本的会被覆盖，旧的留在 _backup */
+  const CV = 5;   /* const-ok 内容文件的版本，内置内容更新了就加一，数据文件夹里旧版本的会被覆盖，旧的留在 _backup */
   const HEAD = {
     voice: '# 这种声线的角色默认会说的话。角色自己的 person.yaml 里 lines 写了同名项时，以角色自己的为准。\n',
     sayings: '# 可挑选的“说过的话”。游戏偶尔会问你：某某会对你说哪句。你选了哪句就记哪句的编号和原文。\n',
@@ -44,17 +25,10 @@
      prefs 是爱待在哪些房间（rooms 是权重）和爱不爱动（restless，0 到 1，越大越爱换地方）；
      help 是主动帮忙：proactive 为真就会隔一阵自己走过去照顾最需要的人，below 是水平低于多少才出手，efficiency 是效果比例，interval 是间隔的现实秒数范围；
      dialogue 是对话：voice 指向声线，lines 里写的话优先于声线。 */
-  const CARD_V = 6;
-  /* 各类角色在各个房间的喜好权重，卡里的 prefs.rooms 写了就以卡为准。需求会另外把人推向厨房、卧室这些地方 */
-  const PREFS = {
-    elder: { living: 3, yard: 2, kitchen: 1.5 }, adult: { living: 3, kitchen: 1.5, yard: 1, study: 0.6 }, teen: { kids: 3, living: 1.5, study: 1.5, kitchen: 0.6 },
-    child: { living: 3, yard: 2, kitchen: 1, kids: 0.8 }, toddler: { living: 4, yard: 1, kitchen: 0.6 },
-    cat: { living: 3, bedroom: 2, kitchen: 1, yard: 1, study: 0.5 }, dog: { living: 3, yard: 3, kitchen: 1 },
-    rabbit: { living: 3, yard: 1.5 }, guineapig: { living: 3, yard: 1 }, ferret: { living: 3, bedroom: 1 }, hedgehog: { living: 2, yard: 2 }, duck: { yard: 3, living: 1 }, chicken: { yard: 4, living: 0.5 },
-  };
-  const RESTLESS = { elder: 0.35, adult: 0.6, teen: 0.5, child: 0.9, toddler: 0.9, cat: 0.5, dog: 0.9 };
-  const SCORE = { infant: 0.85, toddler: 0.9, child: 0.95, teen: 0.95, adult: 0.9, elder: 0.65 };
-  const HELPERS = ['mom', 'dad', 'wife', 'husband', 'young_woman', 'young_man'];
+  const CARD_V = 6;   /* const-ok 角色卡的格式版本 */
+  /* 角色卡的默认值：房间喜好，爱动程度，起始健康度，主动帮忙，写在 templates/card_defaults.yaml */
+  const CD = jsyaml.load(F['templates/card_defaults.yaml']);
+  const PREFS = CD.prefs.rooms;
   /* 各类角色在原型之上的覆盖，来自 cards/*.yaml，由 tools/build_cards.js 打包进 C.cardExtra */
   const CARD_EXTRA = C.cardExtra;
   let cardCache = null;
@@ -70,12 +44,12 @@
       if (human) { card.age = a.age; card.stage = stage; }
       if (a.hidden) card.hidden = true;
       Object.assign(card, { pronoun: a.pronoun, voice: a.voice, look: a.look, traits: [],
-        health: Object.assign({ score: human ? SCORE[stage] : 0.9, mood: 0.6, conditions: [] }, ex.health),
+        health: Object.assign({ score: human && stage in CD.health.score ? CD.health.score[stage] : CD.health.score_other, mood: CD.health.mood, conditions: [] }, ex.health),
         class: Object.assign({}, cls[stage]), need_rate: {}, self_actions: selfActs,
-        help: Object.assign({ proactive: HELPERS.includes(a.id), efficiency: 0.4, interval: [90, 160], below: 0.35 }, ex.help),
-        prefs: Object.assign({ rooms: PREFS[stage] || PREFS.adult, restless: RESTLESS[stage] || 0.6 }, ex.prefs),
+        help: Object.assign({ proactive: CD.help.helpers.includes(a.id), efficiency: CD.help.efficiency, interval: CD.help.interval.slice(), below: CD.help.below }, ex.help),
+        prefs: Object.assign({ rooms: PREFS[stage] || PREFS.adult, restless: stage in CD.prefs.restless ? CD.prefs.restless[stage] : CD.prefs.restless_other }, ex.prefs),
         dialogue: { voice: a.voice, lines: ex.lines || {} } });
-      out[`templates/cards/${a.id}.yaml`] = '# 角色卡：一类典型角色的全部设定。改了以后，新建的这一类角色按新的来。' + String.fromCharCode(10) + jsyaml.dump(card, { lineWidth: -1, noRefs: true, skipInvalid: true, flowLevel: 3 });
+      out[`templates/cards/${a.id}.yaml`] = '# 角色卡：一类典型角色的全部设定。改了以后，新建的这一类角色按新的来。' + String.fromCharCode(10) + jsyaml.dump(card, { lineWidth: -1, noRefs: true, skipInvalid: true, flowLevel: 3 });   /* const-ok 嵌套第三层起写成一行 */
     }
     return (cardCache = out);
   };
@@ -95,8 +69,6 @@
     },
     files() {
       const out = Object.assign({}, F, this.contentFiles(CY.i18n.lang), cardFiles());
-      out['templates/ai/persona.yaml'] = '# AI 接入时共用的规则。引擎会用 forbidden_patterns 过滤 AI 的输出。\n' + dump(aiPersona);
-      for (const k in aiSkills) out[`templates/ai/skills/${k}.yaml`] = '# AI 只能做这一件事，输入输出都受限。\n' + dump(aiSkills[k]);
       out['settings.ini'] = CY.ini.stringify({});
       out['README.txt'] = '这是 Care for You 的数据文件夹。里面全是明文文件，可以用记事本打开、修改、复制、备份。\n' +
         'settings.ini 是参数。people 里每个角色一个文件夹。world 里是这个世界的钱，时钟，日历。custom 里是你自己放进来的东西，比如导入的疾病包。\n' +

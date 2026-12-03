@@ -156,6 +156,8 @@ CY.i18n.register('en', {
   'ini.ai.model': 'Model name',
   'ini.ai.autonomy': 'text_only rewrites lines only; suggest can also propose personality tweaks that you confirm; bounded makes tiny automatic tweaks',
   'ini.ai.max_calls_per_hour': 'Maximum calls per hour, to keep cost under control',
+  'ini.ai.temperature': 'How varied the generated lines are, 0 is the most conservative',
+  'ini.ai.max_tokens': 'Longest output per call, in the units the service counts',
   'ini.ai.share_replies': 'Allow sending your own answers to the AI as context',
 });
 

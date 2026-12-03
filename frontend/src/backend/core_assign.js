@@ -12,7 +12,7 @@
     }
     core.restore(snap);
     log.push({ id, reason: reason || null, vars: Object.keys(values) });
-    if (log.length > 200) log.shift();
+    if (log.length > 200) log.shift();   /* const-ok 调试日志的长度 */
   }
   CY.coreAssign = { set, log };
 })(globalThis.CY = globalThis.CY || {});

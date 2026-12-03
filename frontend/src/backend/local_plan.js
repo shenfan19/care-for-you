@@ -27,7 +27,8 @@
   };
 
   L.plan = req => {
-    const S = (CY.game.tpl && CY.game.tpl.system) || {}, A = S.agents || {}, R = A.request || {}, WT = A.want || {}, RW = A.role_weight || {};
+    const S = (CY.game.tpl && CY.game.tpl.system) || {}, A = S.agents || {}, R0 = A.request || {}, WT = A.want || {}, RW = A.role_weight || {};
+    const R = new Proxy(R0, { get: (o, k) => { if (o[k] === undefined) throw new Error('缺少配置 system.agents.request.' + String(k)); return o[k]; } });
     const people = (req.people || []).filter(p => !p.protagonist || p.autonomous), hours = (req.minutes || 0) / 60, hour = (req.world || {}).hour || 0;
     const pending = req.pending || [], declined = req.declined || [];
     const has = (from, to, key) => pending.concat(declined).some(x => x.from === from && x.to === to && x.key === key);
@@ -44,7 +45,7 @@
     }
 
     /* 策略：有需求的人向别人发请求。每个人每次最多发一个 */
-    const scale = R.scale === undefined ? 1 : R.scale, room = (R.max_open || 6) - pending.length;
+    const scale = R.scale, room = R.max_open - pending.length;
     if (scale <= 0 || room <= 0) return { v: 1, states, strategies };
     const sameBonus = A.same_room_bonus || 1;
     const targets = (ps, ok) => {
@@ -61,15 +62,15 @@
       if (strategies.length >= room || ps.sleeping || ps.flags.hospital || ps.flags.outing) continue;
       /* 愿望：想去的地方，同伴或自己响应 */
       if (!ps.protagonist && ps.want) {
-        if (Math.random() < Math.min(1, (R.go_rate_per_hour || 6) * scale * hours)) {
+        if (Math.random() < Math.min(1, R.go_rate_per_hour * scale * hours)) {
           const act = ps.want.action;
           const t = wpick(targets(ps, q => q.id === ps.id ? ps.species === 'human' && GO_ALONE.includes(ps.stage) : !q.protagonist && !!q.abilities.help && !has(ps.id, q.id, act)));
           if (t) { strategies.push({ from: ps.id, to: t.q.id, kind: 'go', action: act }); continue; }
         }
       }
       /* 需求：超过门槛的需求，先挑最急的有人能管的 */
-      const needs = Object.keys(ps.needs).filter(k => ps.needs[k] < (R.below === undefined ? 0.45 : R.below)).sort((a, b) => ps.needs[a] - ps.needs[b]);   /* 水平低于门槛才算需要，最低的排前面 */
-      if (!needs.length || Math.random() >= Math.min(1, (R.rate_per_hour || 20) * scale * hours)) continue;
+      const needs = Object.keys(ps.needs).filter(k => ps.needs[k] < R.below).sort((a, b) => ps.needs[a] - ps.needs[b]);   /* 水平低于门槛才算需要，最低的排前面 */
+      if (!needs.length || Math.random() >= Math.min(1, R.rate_per_hour * scale * hours)) continue;
       for (const k of needs) {
         const t = wpick(targets(ps, q => q.id === ps.id ? !ps.protagonist && ps.abilities.self_needs.includes(k) : ps.abilities.care_needs.includes(k) && !has(ps.id, q.id, k)));
         if (t) { strategies.push({ from: ps.id, to: t.q.id, kind: t.q.id === ps.id ? 'self' : 'care', need: k }); break; }

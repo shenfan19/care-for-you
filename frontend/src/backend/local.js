@@ -20,7 +20,7 @@
     if (when.no_flag && when.no_flag.some(f => ps.flags[f])) return false;
     if (when.care_total_in && !when.care_total_in.includes(ps.care_total)) return false;
     if (when.min_frailty !== undefined && ps.frailty < when.min_frailty) return false;
-    if (when.dates && w.date && !when.dates.some(x => (x.length === 5 ? x === w.date.iso.slice(5) : x === w.date.iso))) return false;
+    if (when.dates && w.date && !when.dates.some(x => w.date.iso.endsWith(x))) return false;
     if (when.weekday && w.date && !when.weekday.includes(w.date.weekday)) return false;
     if (when.days_together_in && !when.days_together_in.includes(w.days_together)) return false;
     if (when.with) {
@@ -89,10 +89,10 @@
     if (req.group === 'ambient' && !key) {
       const hn = (req.person.counters || {}).hospital_n || 0;
       const hr = G.dayMinutes() / 60, W = CY.world;
-      /* 日程里的场景：早起，工作，午饭，晚饭，看电视，睡前，有这个键的台词才用 */
-      const rk = s.asleep ? null : hr >= 7 && hr < 8.5 && Math.random() < 0.4 ? 'wakeup' : hr >= 12 && hr < 13 && s.room === 'kitchen' ? 'lunch' : hr >= 18 && hr < 19 && s.room === 'kitchen' ? 'dinner'
-        : hr >= 19 && hr < 22 && s.room === 'living' ? 'tv' : hr >= 9 && hr < 18 && s.room === 'study' && W && W.isWorking(p) ? 'work' : hr >= 21.5 && hr < 22.5 ? 'goodnight' : null;
-      key = rk && Math.random() < 0.6 && G.lines(p, req.group, rk).length ? rk : !s.asleep && hn > 0 && Math.random() < 0.18 ? 'memory_hospital' : !s.asleep && s.room && s.room !== 'ward' && Math.random() < 0.55 ? s.room : s.band;
+      /* 日程里的场景：早起，工作，午饭，晚饭，看电视，睡前，规则在 system.yaml 的 ambient_lines，有这个键的台词才用 */
+      const AL = G.S('ambient_lines'), fits = sc => hr >= sc.from && hr < sc.to && (!sc.room || s.room === sc.room) && (!sc.working || (W && W.isWorking(p))) && (sc.chance === undefined || Math.random() < sc.chance);
+      const sc = s.asleep ? null : AL.scenes.find(fits), rk = sc ? sc.key : null;
+      key = rk && Math.random() < AL.scene_chance && G.lines(p, req.group, rk).length ? rk : !s.asleep && hn > 0 && Math.random() < AL.hospital_memory_chance ? 'memory_hospital' : !s.asleep && s.room && s.room !== 'ward' && Math.random() < AL.room_chance ? s.room : s.band;
     }
     let arr = G.lines(p, req.group, key);
     if (!arr.length && req.group === 'ambient' && s.band) arr = G.lines(p, req.group, s.band);

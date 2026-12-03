@@ -503,6 +503,8 @@ CY.i18n.register("zh-TW", {
  "ini.ai.model": "模型名",
  "ini.ai.autonomy": "text_only 只改寫臺詞；suggest 另外可以提出性格調整建議，需要你確認；bounded 在很小範圍內自動調整",
  "ini.ai.max_calls_per_hour": "每小時最多呼叫次數，防止花費失控",
+ "ini.ai.temperature": "生成台詞的隨機程度，0 最保守，越大越多變",
+ "ini.ai.max_tokens": "每次呼叫最多生成的長度，按服務的計數單位",
  "ini.ai.share_replies": "是否允許把你回答過的話發給 AI 作為上下文",
 
  });

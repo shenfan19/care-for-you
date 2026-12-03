@@ -1,0 +1,8 @@
+version: 1
+# AI 只能做这一件事，输入输出都受限。
+id: adapt
+purpose: 根据近期互动提出对角色性格参数的小幅调整建议
+inputs: [persona.name, persona.voice, learn, recent_counts]
+prompt: 根据 learn 和 recent_counts，给出 needy 的调整量。
+output:
+  needy_delta: { type: number, min: -0.05, max: 0.05 }

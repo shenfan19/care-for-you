@@ -148,4 +148,11 @@ node tools/build_config.js     # pack only
 node tools/lint_constants.js   # list the numbers still left in rule code (--list), or check none were added (--check)
 ```
 
-Unit conversions and indices (0, 1, 2, 10, 12, 16, 24, 36, 60, 100, 1000, 1440, 3600 ...) are not rules and are allowed. Rendering geometry, interface timing, the built-in backend models and a few tables in `seed.js` are outside the checked scope for now.
+The check covers `src/core`, `src/backend`, `src/ai` and `src/data` (generated data scripts excluded). Unit conversions and indices (0, 1, 2, 10, 12, 16, 24, 36, 60, 100, 1000, 1440, 3600 ...) are not rules and are allowed.
+
+Where each kind of number lives:
+
+- Rules a designer would tune go in YAML: `engine.yaml` and `system.yaml` (including `ambient_lines`, the schedule the built-in backend uses to pick idle lines), `card_defaults.yaml` (room preferences, restlessness, starting health and mood, and helping defaults used when character cards are generated), and `templates/ai` (the AI persona and skills with their output limits).
+- Settings defaults, such as the remote backend timeout and the AI `temperature` and `max_tokens`, are written once in the settings schema in `src/core/ini.js`.
+- Program and protocol numbers stay in code: file format versions, decimal places and string length limits in the protocol, integration substeps, handshake caching, key derivation parameters. Such a line carries a `const-ok` comment with the reason, and the check skips it.
+- Rendering and interface numbers in `src/world` and `src/ui` (coordinates, sizes, colours, animation timings, pitches) stay in code and are not checked; `node tools/lint_constants.js --all` counts them.

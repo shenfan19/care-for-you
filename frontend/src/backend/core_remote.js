@@ -8,8 +8,8 @@
   /* 握手里的 core：读数概念和手柄概念，只留名字是字符串的，手柄的 mode 只能是 level 或 total */
   R.helloCore = raw => {
     if (!raw || typeof raw !== 'object' || raw.v !== 1) return null;
-    const readouts = (Array.isArray(raw.readouts) ? raw.readouts : []).filter(c => typeof c === 'string').slice(0, 64), handles = {};
-    for (const c in raw.handles && typeof raw.handles === 'object' ? raw.handles : {}) { const m = raw.handles[c] && raw.handles[c].mode; if (m === 'level' || m === 'total') handles[String(c).slice(0, 48)] = { mode: m }; }
+    const readouts = (Array.isArray(raw.readouts) ? raw.readouts : []).filter(c => typeof c === 'string').slice(0, 64), handles = {};   /* const-ok 远程握手的长度上限 */
+    for (const c in raw.handles && typeof raw.handles === 'object' ? raw.handles : {}) { const m = raw.handles[c] && raw.handles[c].mode; if (m === 'level' || m === 'total') handles[String(c).slice(0, 48)] = { mode: m }; }   /* const-ok 远程握手的长度上限 */
     return { readouts, handles };
   };
   /* 一个角色这一次推进里做过的动作 [{ id, source }]，写成手柄：同一个概念 level 取优先级最高的来源，total 求和 */

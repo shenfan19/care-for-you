@@ -1,0 +1,42 @@
+version: 1
+# 角色卡的默认值：生成每类典型角色的卡片时，卡里没写的字段取这里的值。按年龄阶段写的表，人类按阶段查，动物按物种查。
+# 单个角色要不一样，在 frontend/cards 下那个角色的 YAML 里写，卡片以那里为准。
+health:
+  score:                     # 起始健康度，1 是完全健康
+    infant: 0.85
+    toddler: 0.9
+    child: 0.95
+    teen: 0.95
+    adult: 0.9
+    elder: 0.65
+  score_other: 0.9           # 表里没有的阶段和物种
+  mood: 0.6                  # 起始心情
+help:                        # 主动帮忙
+  helpers: [mom, dad, wife, husband, young_woman, young_man]   # 这些角色默认会隔一阵自己去照顾最需要的人
+  efficiency: 0.4            # 帮忙的效果比例
+  interval: [90, 160]        # 两次主动帮忙之间的现实秒数范围
+  below: 0.35                # 对方水平低于这个值才出手
+prefs:
+  rooms:                     # 在各个房间停留的喜好权重，需求会另外把人推向厨房、卧室这些地方；表里没有的阶段按 adult
+    elder: { living: 3, yard: 2, kitchen: 1.5 }
+    adult: { living: 3, kitchen: 1.5, yard: 1, study: 0.6 }
+    teen: { kids: 3, living: 1.5, study: 1.5, kitchen: 0.6 }
+    child: { living: 3, yard: 2, kitchen: 1, kids: 0.8 }
+    toddler: { living: 4, yard: 1, kitchen: 0.6 }
+    cat: { living: 3, bedroom: 2, kitchen: 1, yard: 1, study: 0.5 }
+    dog: { living: 3, yard: 3, kitchen: 1 }
+    rabbit: { living: 3, yard: 1.5 }
+    guineapig: { living: 3, yard: 1 }
+    ferret: { living: 3, bedroom: 1 }
+    hedgehog: { living: 2, yard: 2 }
+    duck: { yard: 3, living: 1 }
+    chicken: { yard: 4, living: 0.5 }
+  restless:                  # 爱不爱换地方，0 到 1，越大越爱动
+    elder: 0.35
+    adult: 0.6
+    teen: 0.5
+    child: 0.9
+    toddler: 0.9
+    cat: 0.5
+    dog: 0.9
+  restless_other: 0.6        # 表里没有的阶段和物种

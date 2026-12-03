@@ -5,7 +5,7 @@
   H.post = async (req) => {
     const ini = CY.ini, G = CY.game, url = ini.get(G.cfg, 'play', 'backend_url');
     if (!url) throw new Error('no_url');
-    const ms = ini.num(G.cfg, 'play', 'backend_timeout') || 4000, ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
+    const ms = ini.num(G.cfg, 'play', 'backend_timeout'), ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
     try {
       const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req), signal: ctl.signal });
       if (!r.ok) throw new Error('http_' + r.status);

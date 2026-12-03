@@ -8,6 +8,7 @@
 - 加入俄语界面：设置、开局、商店、日历、结算和关于都有俄语，角色名称也有俄语；台词和来客暂时显示英文。
 - 网站部署时由 Cloudflare 运行 `node tools/predeploy.js`，自动把卡片和配置的 YAML 打包成页面读取的脚本，检查不通过就不部署。
 - 打包配置时把换行统一成 LF，Windows 和 Linux 上打出的脚本完全一致。
+- 内置后台挑闲聊台词的日程与几率、生成角色卡时的默认值（房间喜好、爱动程度、起始健康度、主动帮忙）、AI 的人设与技能都改为数据文件夹里可改的 YAML；设置里新增 AI 的 temperature 和 max_tokens。游戏表现不变。
 
 ### English
 
@@ -15,6 +16,7 @@
 - Added a Russian interface: settings, the opening, the shop, the calendar, the day summary and About are in Russian, and so are the character names; dialogue and visitors show in English for now.
 - Cloudflare now runs `node tools/predeploy.js` when it deploys the site: it packs the card and config YAML into the scripts the page loads and stops the deployment if a check fails.
 - Config packing normalizes line endings to LF, so Windows and Linux produce the same scripts.
+- The idle-line schedule and chances of the built-in backend, the defaults used when character cards are generated (room preferences, restlessness, starting health, helping) and the AI persona and skills are now editable YAML in the data folder; settings gain AI `temperature` and `max_tokens`. Gameplay is unchanged.
 
 ## 0.73.2, 2026-11-19
 

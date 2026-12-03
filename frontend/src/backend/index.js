@@ -23,11 +23,11 @@
     if (!useHttp()) { B.caps = null; if (!useCond()) B.driven = {}; else if (!CY.lm.ready) CY.lm.load(); return; }
     const u = CY.ini.get(CY.game.cfg, 'play', 'backend_url');
     if (B.caps && B.caps.url === u) return;
-    if (hs.busy || (hs.url === u && Date.now() - hs.t < 30000)) return;
+    if (hs.busy || (hs.url === u && Date.now() - hs.t < 30000)) return;   /* const-ok 传输与握手的技术限制 */
     Object.assign(hs, { busy: true, url: u, t: Date.now() });
     B.pending++;
     CY.backendHttp.hello().then(r => {
-      B.caps = { url: u, name: String(r.name || '').slice(0, 48), version: String(r.version || '').slice(0, 24), handles: Object.assign({ events: true, strategies: true, lines: true }, r.handles && typeof r.handles === 'object' ? r.handles : {}), core: CY.coreRemote ? CY.coreRemote.helloCore(r.core) : null };
+      B.caps = { url: u, name: String(r.name || '').slice(0, 48), version: String(r.version || '').slice(0, 24), handles: Object.assign({ events: true, strategies: true, lines: true }, r.handles && typeof r.handles === 'object' ? r.handles : {}), core: CY.coreRemote ? CY.coreRemote.helloCore(r.core) : null };   /* const-ok 传输与握手的技术限制 */
       B.failed = false;
     }, e => { B.caps = null; fail(e); }).then(() => { hs.busy = false; B.pending--; });
   };
@@ -35,7 +35,7 @@
   B.isDriven = (pid, name) => !!((useHttp() || useLm() || useCond()) && B.driven[pid] && B.driven[pid].includes(name));
   B.noteDrives = d => {
     B.driven = {};
-    if (d && typeof d === 'object') for (const id in d) if (Array.isArray(d[id])) B.driven[id] = d[id].filter(x => typeof x === 'string').slice(0, 40);
+    if (d && typeof d === 'object') for (const id in d) if (Array.isArray(d[id])) B.driven[id] = d[id].filter(x => typeof x === 'string').slice(0, 40);   /* const-ok 传输与握手的技术限制 */
   };
 
   B.build = (trigger, extra = {}) => {
@@ -96,7 +96,7 @@
   B.line = (req, late) => {
     const local = CY.backendLocal.line(req).text;
     B.ensureHello();
-    if (useHttp() && late && B.caps && B.caps.handles.lines !== false) CY.backendHttp.line(req).then(r => { if (r && typeof r.text === 'string' && r.text) late(r.text.slice(0, 240)); }, fail);
+    if (useHttp() && late && B.caps && B.caps.handles.lines !== false) CY.backendHttp.line(req).then(r => { if (r && typeof r.text === 'string' && r.text) late(r.text.slice(0, 240)); }, fail);   /* const-ok 传输与握手的技术限制 */
     return local;
   };
 })(globalThis.CY = globalThis.CY || {});

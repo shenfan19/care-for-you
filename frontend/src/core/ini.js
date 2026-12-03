@@ -33,6 +33,8 @@
     ['ai', 'base_url', 'https://api.openai.com/v1', '后端地址，指向发布者自己的后端接口，密钥由那个后端保管，不放在浏览器里。本地模型填 http://localhost:11434/v1 之类'],
     ['ai', 'model', '', '模型名'],
     ['ai', 'autonomy', 'text_only', 'text_only 只改写台词；suggest 另外可以提出性格调整建议，需要你确认；bounded 在很小范围内自动调整'],
+    ['ai', 'temperature', '0.8', '生成台词的随机程度，0 最保守，越大越多变'],
+    ['ai', 'max_tokens', '200', '每次调用最多生成的长度，按服务的计数单位'],
     ['ai', 'max_calls_per_hour', '12', '每小时最多调用次数，防止花费失控'],
     ['ai', 'share_replies', 'false', '是否允许把你回答过的话发给 AI 作为上下文'],
   ];

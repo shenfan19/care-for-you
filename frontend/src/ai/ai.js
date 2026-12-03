@@ -14,7 +14,7 @@
     async chat(messages, cfg) {
       const url = String(ini.get(cfg, 'ai', 'base_url')).replace(/\/+$/, '') + '/chat/completions';
       const headers = { 'Content-Type': 'application/json' };
-      const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ model: ini.get(cfg, 'ai', 'model'), messages, temperature: 0.8, max_tokens: 200 }) });
+      const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ model: ini.get(cfg, 'ai', 'model'), messages, temperature: ini.num(cfg, 'ai', 'temperature'), max_tokens: ini.num(cfg, 'ai', 'max_tokens') }) });
       if (!r.ok) throw new Error('AI 服务返回 ' + r.status);
       const j = await r.json();
       return j.choices[0].message.content;
