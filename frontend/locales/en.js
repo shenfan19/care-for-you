@@ -96,7 +96,7 @@ CY.i18n.register('en', {
   'priv.h1': 'Where your data lives',
   'priv.p1': 'All game data is stored only on your own device, as readable plain text (YAML and CSV). The source code is public under the MIT licence, so you can check what the game does.',
   'priv.p2': 'There are no accounts, no ads, no cookies and no third-party tracking.',
-  'priv.p3': 'Your game data stays on your device. To count visitors, the page sends anonymous counts to the author’s own counting service: only that the page was opened. No save and no identifier is sent; the server tells visitors apart within one day by a hash of the network address and browser, and does not store the address.',
+  'priv.count': 'Your game data stays on your device. To count visitors, the page sends anonymous counts to the author’s own counting service: only that the page was opened. No save and no identifier is sent; the server tells visitors apart within one day by a hash of the network address and browser, and does not store the address. The hash is kept for that day and the next, then deleted; for past days only the number of visitors per day is kept.',
         'priv.h3': 'Your rights',
   'priv.p6': 'Settings has a button to delete all local data, which cannot be undone. Downloading and importing saves is not available in this version.',
   'priv.p7': 'If accounts or cloud features are added later, we will first state what is collected, why, and for how long, and upload only with your explicit consent. Consent can be withdrawn, and you can then ask for deletion.',
