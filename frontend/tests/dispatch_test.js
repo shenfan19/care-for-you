@@ -3,7 +3,7 @@
 const { execFileSync } = require('child_process');
 const path = require('path');
 /* 策略部分不依赖游戏：直接 require 策略模块，不载入游戏，证明它能单独用。整户仿真部分另起进程跑 care_sim.js。 */
-const Pol = require('../src/core/dispatch_policy.js');
+const Pol = require('../src/opt/dispatch_policy.js');
 let fails = 0;
 const check = (n, c, x) => { if (!c) fails++; console.log((c ? '通过 ' : '失败 ') + n + (x ? '  ' + x : '')); };
 const jsyaml = require('../vendor/js-yaml.min.js'), fs = require('fs');

@@ -4,7 +4,7 @@
  "core/clock.js": 0,
  "core/directives.js": 0,
  "core/dispatch.js": 0,
- "core/dispatch_policy.js": 0,
+ "opt/dispatch_policy.js": 0,
  "core/economy.js": 0,
  "core/game.js": 0,
  "core/household.js": 0,

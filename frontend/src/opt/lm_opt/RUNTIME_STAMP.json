@@ -1,0 +1,15 @@
+{
+ "notice": "Copied by plugins/game_bridge/tools/vendor.py. Do not edit these files; change the plugin and copy again.",
+ "package": "lm-opt",
+ "source": "plugins/game_bridge/runtime/opt",
+ "runtime_version": "0.1.0",
+ "contract_version": 1,
+ "digest": "20f0c4ea1ccffefa7820ccb3f7a3135168f061d2b95d2c3ff08b6dc72d9e931b",
+ "files": {
+  "index.js": "4ff3d531ae3d48bea0fae993a7d8237e34387f7091d87d20be6351a0dc11fd6e",
+  "opt.js": "ff16830aec321f3fc459b23ae91e1a6f9582ea4f54bd2a7a9baa8de2b152bba2",
+  "package.json": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae",
+  "version.js": "5d28f0973d46b77d499cd3f0130cb0ad4e13ae3a4fa778f44616d7b8be4d7e36",
+  "version.json": "b69ab3f49cf59ed9ddc167c628aae1a196e3e09d9fde224dfe4f0e3f75a8767c"
+ }
+}

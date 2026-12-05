@@ -5,7 +5,7 @@
   const HERE = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : null;
   const N = CY.coreNeeds = { names: new Set(), units: {}, flat: null, cfg: null, error: null };
   /* 浏览器里动态载入共享核心，测试环境由 harness 提前放好 */
-  N.boot = async () => { if (!CY.LMCore && HERE) CY.LMCore = (await import(new URL('core_runtime/index.js', HERE).href)).LMCore; };
+  N.boot = async () => { if (!CY.LMCore && HERE) CY.LMCore = (await import(new URL('lm_sim/index.js', HERE).href)).LMCore; };
   if (HERE) N.boot().catch(e => { N.error = String(e && e.message || e); });
   N.ready = () => {
     if (!CY.LMCore || N.error) return false;

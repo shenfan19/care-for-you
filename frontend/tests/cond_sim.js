@@ -10,7 +10,7 @@ function loadLm(dir) {
   vm.runInContext(fs.readFileSync(path.join(root, 'vendor/js-yaml.min.js'), 'utf8'), ctx);
   for (const f of ['core_convert.js', 'core_assign.js', 'core_sources.js', 'lm.js']) vm.runInContext(fs.readFileSync(path.join(root, 'src/backend', f), 'utf8'), ctx);
   const CY = ctx.CY, y = ctx.jsyaml;
-  if (!process.env.CARE_LEGACY_INTEGRATOR) CY.LMCore = require(path.join(root, 'src/backend/core_runtime/index.js')).LMCore;
+  if (!process.env.CARE_LEGACY_INTEGRATOR) CY.LMCore = require(path.join(root, 'src/backend/lm_sim/index.js')).LMCore;
   const base = dir || path.join(root, 'src/data/lm');
   const docs = fs.readdirSync(base).filter(f => f.endsWith('.yaml') && f !== 'classes.yaml' && f !== 'adapter_config.yaml' && f !== 'concepts.yaml').sort().map(f => [f, y.load(fs.readFileSync(path.join(base, f), 'utf8'))]);
   const ad = path.join(base, 'adapter'), adapters = {};

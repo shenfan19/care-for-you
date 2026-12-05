@@ -443,7 +443,7 @@
     LM.loading = true;
     try {
       /* 共享核心是 ES 模块，动态载入；测试环境由 harness 提前放好 CY.LMCore */
-      if (!CY.LMCore && HERE) CY.LMCore = (await import(new URL('core_runtime/index.js', HERE).href)).LMCore;
+      if (!CY.LMCore && HERE) CY.LMCore = (await import(new URL('lm_sim/index.js', HERE).href)).LMCore;
       const store = CY.store, T = CY.game.T(), docs = [];
       const adapters = {};
       for (const p of Object.keys(T).filter(p => /^templates\/lm\/adapter\/[^/]+\.yaml$/.test(p))) adapters[p.split('/').pop()] = jsyaml.load(T[p]);

@@ -1,6 +1,6 @@
 /* 代码里不允许写死游戏规则的数：策划会调的数（几率，阈值，时段，权重，默认值）都写进 frontend/config 下的 YAML，由 tools/build_config.js 在部署前打包成脚本。
    本工具扫描规则代码里的数字字面量，列出还没迁到配置里的，并且做"只减不增"的检查。
-   检查范围：规则核心 src/core，后台 src/backend，AI 接入 src/ai，种子 src/data（打包生成的数据脚本除外）。
+   检查范围：规则核心 src/core，后台 src/backend，AI 接入 src/ai，种子 src/data（打包生成的数据脚本除外），决策 src/opt（复制进来的 lm_opt 运行时除外）。
    不在范围里的：画面 src/world 和界面 src/ui。坐标，尺寸，颜色，动画时长，音高这些是画面和排版的数，按常规留在代码里，不进规则配置。
    程序和协议的数，比如版本号，精度，长度上限，超时，密码学参数，也留在代码里，在那一行写注释 const-ok 加一句理由，工具就不数这一行。
    用法：
@@ -13,7 +13,7 @@
    不扫描的文件：core 里的 store，archive，i18n，curves，meta，ini，这几个是存储，语言，作图的技术限制，ini 是设置的默认值表，默认值只在那里写一处。 */
 const fs = require('fs'), path = require('path');
 const src = path.join(__dirname, '..', 'frontend', 'src');
-const DIRS = ['core', 'backend', 'ai', 'data'];
+const DIRS = ['core', 'backend', 'ai', 'data', 'opt'];
 const GENERATED = /packed|^content|^lm_seed|^references|^visitors|^houses|^cards/;   /* 打包生成的数据脚本 */
 const SKIP = new Set(['store.js', 'archive.js', 'i18n.js', 'curves.js', 'meta.js', 'ini.js']);
 const OK = new Set(['0', '1', '2', '10', '24', '60', '100', '1000', '1440', '3600', '60000', '86400', '3600000', '86400000', '16', '36', '12']);

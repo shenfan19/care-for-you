@@ -1,5 +1,6 @@
 /* 看护调度：适配层。把游戏的状态翻译成策略模块要的快照，把策略模块给的分配翻译成游戏里的动作。
-   策略模块是 dispatch_policy.js，纯计算，不依赖游戏；本文件是它和游戏之间唯一的接口，别处不直接碰策略模块。
+   决策经 opt 宿主 src/opt/opt_host.js 按 LM 的 opt 合同发出：快照放在 decide 消息的 world 里，分配从 choices 消息的 world 里取。
+   默认的决策器是 src/opt/dispatch_policy.js 的规则，纯计算，不依赖游戏；本文件是它和游戏之间唯一的接口，别处不直接碰策略模块。
 
    上游，只读这些：
      G.activePeople G.isHuman G.stage G.classOf G.need G.urgency G.isSleeping G.bedridden G.flag G.protagonist G.isNight
@@ -22,6 +23,11 @@
   const cfg = () => P.config(G.S('dispatch'));
   D.cfg = cfg; D.plan = P.plan;
   D.validate = (raw, S, C) => { const r = P.validate(raw, S, C); if (r.rejected) D.stat.rejected = (D.stat.rejected || 0) + 1; return r.plan; };
+  /* 经 opt 宿主决策；槽里换了决策器时，分配照样先过硬约束 */
+  D.decide = (S, C) => {
+    const r = CY.opt.decide('dispatch', { v: CY.opt.CONTRACT, kind: 'decide', t: S.t, world: S });
+    return CY.opt.spec('dispatch').pack ? D.validate(r.world, S, C) : r.world;
+  };
 
   /* ---------- 上游：游戏状态到快照 ---------- */
   D.snapshot = () => {
@@ -124,7 +130,7 @@
     if (D.state.last === null) { D.state.last = now; return; }
     if (now - D.state.last < C.step_minutes - 1e-6) return;
     D.state.last = now;
-    const S = D.snapshot(), plan = D.policy ? D.validate(D.policy(S, C), S, C) : P.plan(S, C);
+    const S = D.snapshot(), plan = D.policy ? D.validate(D.policy(S, C), S, C) : D.decide(S, C);
     D.apply(plan, C);
   };
   G.dispatchTick = D.tick;

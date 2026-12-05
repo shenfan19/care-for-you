@@ -9,6 +9,8 @@
   const provider = () => CY.ini.get(CY.game.cfg, 'play', 'backend_provider');
   const useHttp = () => provider() === 'http';
   const useLm = () => provider() === 'lm';
+  /* pack：frontend/packs 里装的 LM 小包在浏览器里推进，见 packs.js；小包没就绪时退回内置后端 */
+  const usePack = () => provider() === 'pack';
   /* 选 builtin 时，带疾病模型的角色的疾病部分由浏览器里的积分引擎算，其余仍由内置后端管 */
   const useCond = () => provider() === 'builtin' && CY.ini.bool(CY.game.cfg, 'play', 'condition_models');
   B.names = () => CY.ini.bool(CY.game.cfg, 'play', 'backend_send_names');
@@ -16,6 +18,7 @@
   /* ---------- 握手 ---------- */
   const hs = { url: null, t: 0, busy: false };
   B.ensureHello = () => {
+    if (usePack()) { B.caps = null; B.driven = B.driven || {}; return; }   /* 页面里的小包核心：不用握手，驱动的需求在两次推进之间保留 */
     if (useLm()) {   /* 浏览器里的积分后端：不用握手，只管积分 */
       if (!B.caps || B.caps.url !== 'lm') { const h = CY.lm.hello(); B.caps = { url: 'lm', name: h.name, version: h.version, handles: h.handles }; B.failed = false; }
       B.driven = B.driven || {}; if (!CY.lm.ready) CY.lm.load(); return;
@@ -32,7 +35,7 @@
     }, e => { B.caps = null; fail(e); }).then(() => { hs.busy = false; B.pending--; });
   };
   B.handles = k => (B.caps ? B.caps.handles[k] !== false : false);
-  B.isDriven = (pid, name) => !!((useHttp() || useLm() || useCond()) && B.driven[pid] && B.driven[pid].includes(name));
+  B.isDriven = (pid, name) => !!((useHttp() || useLm() || usePack() || useCond()) && B.driven[pid] && B.driven[pid].includes(name));
   B.noteDrives = d => {
     B.driven = {};
     if (d && typeof d === 'object') for (const id in d) if (Array.isArray(d[id])) B.driven[id] = d[id].filter(x => typeof x === 'string').slice(0, 40);   /* const-ok 传输与握手的技术限制 */
@@ -75,6 +78,11 @@
   B.drive = req => {
     const P = CY.protocol, local = () => P.sanitize(CY.backendLocal.drive(req).directives);
     B.ensureHello();
+    if (usePack()) {
+      if (req.trigger === 'action' || !CY.packs.ready()) { B.driven = {}; return local(); }
+      const r = CY.packs.drive(req); B.noteDrives(r.drives);
+      return local().concat(P.sanitize(r.directives));
+    }
     if (useLm()) {
       if (req.trigger === 'action') return local();
       const r = CY.lm.drive(req); B.noteDrives(r.drives);

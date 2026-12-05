@@ -4,7 +4,7 @@
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { ctx, CY, G } = require('./harness');
-const Pol = require('../src/core/dispatch_policy.js');
+const Pol = require('../src/opt/dispatch_policy.js');
 const id = process.argv[2];
 { let a = 20261105; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 let fake = Date.UTC(2026, 10, 5, 0, 0, 0);
