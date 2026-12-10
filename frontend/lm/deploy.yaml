@@ -1,0 +1,21 @@
+# 宜室宜家向 LM 要的小包。这是 lm 文件夹里唯二手写的文件之一，另一份是 adapter.yaml；其余都由 LM 参考引擎的 lm_pack 插件写入，不要手改：
+#   python plugins/lm_pack/lm_pack.py deploy <本文件夹>
+# 插件按这里写的模型库路径取 LM 文件，合并 import，出包，跑检查，装进 packs/，写 slots.json，并把运行时复制到 runtime/。
+# 每个槽一项：sim 是身体，一个 system 文件，people 是要编进包里的人物主文件与预设；opt 是决策，一个带优化块的 LM 文件，for 写它给哪个身体。
+slots:
+  body:
+    sim: games/care/care_body
+    people:
+      - games/care/people/paternal_grandpa
+      - games/care/presets/stage_infant
+      - games/care/presets/stage_toddler
+      - games/care/presets/stage_child
+      - games/care/presets/diabetes_mild
+      - games/care/presets/diabetes_advanced
+      - games/care/presets/arthritis_mild
+      - games/care/presets/arthritis_advanced
+      - games/care/presets/depress_mild
+      - games/care/presets/depress_advanced
+  diet:
+    opt: games/care/care_body
+    for: games/care/care_body

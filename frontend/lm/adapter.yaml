@@ -1,0 +1,46 @@
+# 宜室宜家与 LM 小包之间的对照，游戏这一侧手写。小包只说 LM 模型的变量名，游戏里的名字在这里对上。游戏的状态与照护写进模型，模型的输出写回需求，界面不显示模型里的量。
+# species：哪些物种进身体核心。
+# needs：需求 → 小包的输出变量 out 与照护输入 relief。输出是需求的水平，1 满足，0 见底，换算写在模型库的主模型里。
+#   游戏这一步把需求的水平拉高了多少（做饭、喂水、热敷、事件、来客，凡是动了它的），就写进 relief，模型照单收下；比上一步写回的值差不过 relief_min 的不算。
+# actions：动作或事件选择的编号 → 另外写进的输入，例如吃药、热敷让关节变暖、陪着说话托住情绪、晚饭吃重或清淡。同一步里同一输入的几次写入相加。
+# state：每一步按角色快照的字段写入的输入，路径用点隔开，真为 1，假为 0；flip 为真时写 1 减它。
+# world：每一步按世界快照的字段写入的输入。
+# conditions：疾病编号 → 模型里的开关参数，角色有这个病为 1，没有为 0。
+# rates：需求 → 个性速率倍数参数，取快照的 rate_mult。
+# 预设：小包 people.json 里的条目依次叠加：年龄段 stage_<阶段>，病情 <疾病>_<轻重>，最后是与角色卡编号同名的人物主文件；没有对应条目的跳过，用主模型的默认值。
+species: [human]
+relief_min: 0.001
+needs:
+  hunger: { out: hunger_level, relief: relief_hunger }
+  thirst: { out: thirst_level, relief: relief_thirst }
+  rest: { out: rest_level, relief: relief_rest }
+  sugar: { out: sugar_level, relief: relief_sugar }
+  joint: { out: joint_level, relief: relief_joint }
+  lowmood: { out: lowmood_level, relief: relief_lowmood }
+actions:
+  medicine: [{ var: medication_dose, value: 1 }]
+  selfmed: [{ var: medication_dose, value: 1 }]
+  heat: [{ var: warmth, value: 1 }]
+  selfheat: [{ var: warmth, value: 1 }]
+  massage: [{ var: warmth, value: 0.7 }]
+  listen: [{ var: company_lift, value: 1 }]
+  walkout: [{ var: company_lift, value: 1 }]
+  carb_heavy: [{ var: extra_carbs, value: 25 }]
+  carb_low: [{ var: extra_carbs, value: -20 }]
+state:
+  asleep: { from: sleeping }
+  inpatient: { from: flags.hospital }
+  company_need: { from: needs.company, flip: true }
+world:
+  hour: hour
+conditions:
+  diabetes: has_diabetes
+  arthritis: has_arthritis
+  depress: has_depress
+rates:
+  hunger: speed_hunger
+  thirst: speed_thirst
+  rest: speed_rest
+  sugar: speed_sugar
+  joint: speed_joint
+  lowmood: speed_lowmood

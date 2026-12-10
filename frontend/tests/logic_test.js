@@ -8,6 +8,7 @@ const store_write_cfg = () => CY.store.write('settings.ini', CY.ini.stringify(G.
 (async () => {
   CY.i18n.set('zh-CN');
   await G.load();
+  G.cfg.play.backend_provider = 'builtin';   /* 这里测的是内置后端的规则，写进存档的设置，之后每次重新载入都照此；小包后端在 packs_test */
   await store_write_cfg();
   check('第一次进来没有角色，由引导页选', G.people.length === 0);
   check('种子里有声线、说话库、问答库、提醒库、AI 技能', G.tpl.voices.elder && G.tpl.sayLib.length > 30 && G.tpl.asks.length > 20 && G.tpl.nudges.length > 3 && G.tpl.skills.speak && G.tpl.persona);

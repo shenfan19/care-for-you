@@ -1,0 +1,14 @@
+{
+ "notice": "Copied by plugins/lm_pack/lm_pack.py of the LM Reference Engine. Do not edit these files; change the plugin and deploy again.",
+ "package": "lm-opt",
+ "runtime_version": "0.2.0",
+ "contract_version": 2,
+ "digest": "3c4d7f28847b134cd100f1885df1d99eb5eb52d55dc038a70a552bae79534df5",
+ "files": {
+  "index.js": "5ad1795def4e7ce1599a09aec5e96ba7c769e86fb1095555dbe870f20fc671cb",
+  "opt.js": "c9a8aa414949a84d67d8dcffccb2349ec975c2c7266df12a26f8c4ddbbaf5574",
+  "package.json": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae",
+  "version.js": "7506cb7e3f4997ae5de8f3961c2a301e97bce18c204efe3aa6bc3804d6586d35",
+  "version.json": "e6c9e51dac5c5d15dd2a1327f525e1c34faefb185acc11bc0f534d4b79951740"
+ }
+}

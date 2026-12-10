@@ -1,8 +1,0 @@
-system: diabetes_care
-members: {references/medical/disease/metabolic/diabetes_2026: ''}
-choices:
-- {model: references/medical/disease/metabolic/diabetes_2026, why: 'tag [''diabetes'']'}
-wires: []
-warnings: []
-levels: {references/medical/disease/metabolic/diabetes_2026: 0}
-counts: {variables: 12, equations: 4}

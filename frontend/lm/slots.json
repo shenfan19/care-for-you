@@ -1,0 +1,6 @@
+{
+ "slots": {
+  "body": "care_body@2",
+  "diet": "care_body_opt@2"
+ }
+}

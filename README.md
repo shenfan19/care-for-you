@@ -49,7 +49,7 @@ Everything is stored on your own device as plain files. No account is needed, an
 
 ## Status
 
-Early version, currently 0.73.2. See the [changelog](CHANGELOG.md). Expect rough edges, especially on phone-sized screens. Feedback and bug reports are welcome as [issues](https://github.com/shenfan19/care-for-you/issues).
+Version 1.0.0. See the [changelog](CHANGELOG.md). Expect rough edges, especially on phone-sized screens. Feedback and bug reports are welcome as [issues](https://github.com/shenfan19/care-for-you/issues).
 
 ## Not a health product
 
@@ -65,11 +65,12 @@ Mechanics that matter to players and people writing backends are described in `d
 
 ### Data-driven by design
 
-The game does not hard-code who speaks or what happens. It sends a snapshot of each character's state to a backend and carries out the instructions that come back. Three ways of driving it are planned:
+The game does not hard-code who speaks or what happens. It sends a snapshot of each character's state to a backend and carries out the instructions that come back. Four ways of driving it:
 
-1. Probability tables. Done, and the default. The built-in backend runs in the browser and reads plain YAML rules.
-2. Numerical integration. Experimental. Set the backend to `lm` in the advanced settings and needs, mood and frailty are integrated step by step by differential-equation models that run in the browser; the models are YAML files in the data folder (`templates/lm`, sources in `frontend/src/data/lm`). Events and lines still come from the tables. The numbers are not validated.
-3. AI connection. Unfinished and off by default. It lets an external AI service rewrite lines. Turning it on sends a small amount of context to the service you choose.
+1. Health simulation. The default since 1.0.0. Hunger, thirst and sleepiness for the whole family, and the needs that diabetes, arthritis and low spirits bring, are moved in the browser by a body model from the Life Matters model library, the main model in `models/games/care`. Its parts act on each other: carbohydrate eaten raises the glucose, high glucose makes thirsty, joint pain spoils sleep, low spirits tire. Anything in the game that makes a need better reaches the model as care. The model, its people and presets, and the runtime that runs it sit in `frontend/lm`, deployed by the lm_pack plugin of the Life Matters Reference Engine; `frontend/lm/deploy.yaml` names what the game asks for and `frontend/lm/adapter.yaml` maps the needs and actions of the game to variables of the model. Coefficients are set for the rhythm of the game; comments are welcome. A page opened from a local folder cannot load the runtime and uses the probability tables instead.
+2. Probability tables. The built-in backend runs in the browser and reads plain YAML rules. It always runs the events, lines and requests for help, and every need the body model does not cover; set the backend to `builtin` in the advanced settings to use it for everything.
+3. Numerical integration. Experimental. Set the backend to `lm` and needs, mood and frailty are integrated by differential-equation models kept in the data folder (`templates/lm`, sources in `frontend/src/data/lm`). Events and lines still come from the tables.
+4. AI connection. Unfinished and off by default. It lets an external AI service rewrite lines. Turning it on sends a small amount of context to the service you choose.
 
 All backends use the same JSON interface, described in [README_backend_protocol.md](README_backend_protocol.md). `backend_basic` is a minimal example you can replace with your own model. A remote backend that fails falls back to the built-in one.
 

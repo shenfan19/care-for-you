@@ -1,0 +1,50 @@
+{
+ "pack_version": 2,
+ "pack_id": "care_body_opt@2",
+ "kind": "opt",
+ "source": "games/care/care_body",
+ "for_sim": "care_body@2",
+ "for_signature": "a6bfc67b277907e7",
+ "opt_kind": "rollout",
+ "versions": {
+  "package": "lm-opt",
+  "runtime": "0.2.0",
+  "contract": 2
+ },
+ "sources": [
+  {
+   "path": "games/care/care_body",
+   "sha256": "52acc12d9efab804f46f2965b92750791f22477bace3e0749fcd0198d0edd47e"
+  },
+  {
+   "path": "games/care/day",
+   "sha256": "826d05a3b1c0e5ecb10e08e8581a08e9d151d003b9dfb2521564c0b27fde6992"
+  },
+  {
+   "path": "games/care/daily_needs",
+   "sha256": "6c4c6319ba817e7a98e8f5f1c0c7518491a36ab108c5a1b27c1b45b0bca9b649"
+  },
+  {
+   "path": "games/care/cond_diabetes",
+   "sha256": "60455e4a9bd983b6f783200b742b217d7093833abb48ca84fb64b79311b756ec"
+  },
+  {
+   "path": "games/care/cond_arthritis",
+   "sha256": "33074f6c2b021665cfe98ed2d51d4b750a0a9462bcf39eb6af3082864565bafc"
+  },
+  {
+   "path": "games/care/cond_depress",
+   "sha256": "46db59306a28781f4c81497d19527bcdca818bb41520f7b0ed5bd246105997e9"
+  }
+ ],
+ "built_at": "2026-12-09T15:49:45+00:00",
+ "checks": [
+  {
+   "name": "decides",
+   "result": "pass",
+   "detail": "at 18:30 on lm-opt, chose extra_carbs=-20 among 3 candidates; body unchanged: True"
+  }
+ ],
+ "status": "draft",
+ "digest": "b0dd663fdc56c9788e7fa4e31e6a401490a80b5dbb65954861c7c6c471bc5146"
+}

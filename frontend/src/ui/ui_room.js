@@ -42,10 +42,9 @@
   U.fmtMinutes = m => (m >= 60 ? t('unit.hour', { n: +(m / 60).toFixed(1) }) : t('unit.min', { n: Math.round(m) }));
 
   /* ---------- 构建 ---------- */
-  /* 手机宽度（640 以内）：记录搬到页面最外层做贴底抽屉，宽屏时放回窗体里 */
+  /* 记录放在游戏窗体下面的页面里，宽屏和手机一样：新的在上，往下排，跟着页面滚动 */
   U.layoutNarrow = function () {
-    const room = U.room, log = doc().getElementById('logwin'); if (!room || !log) return;
-    const host = win().innerWidth <= 640 ? doc().body : room;
+    const log = doc().getElementById('logwin'), host = doc().getElementById('logSlot') || U.room; if (!log || !host) return;
     if (log.parentNode !== host) host.appendChild(log);
   };
   U.buildRoom = function (root) {

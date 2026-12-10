@@ -1,0 +1,15 @@
+{
+ "notice": "Copied by plugins/lm_pack/lm_pack.py of the LM Reference Engine. Do not edit these files; change the plugin and deploy again.",
+ "package": "lm-sim",
+ "runtime_version": "0.2.0",
+ "contract_version": 2,
+ "digest": "b8a76bea89499c425d179ef116c6efff0883d7696ab3aa5ad58ac046e14e91d3",
+ "files": {
+  "expr.js": "2f6df491868338925768db4b5f1de8b71ff0207242709970a620f13227daa699",
+  "index.js": "31447001409056992daeb527a6ea8c70edaa8711ac70f15dfe7aacd4afb59d00",
+  "lm_core.js": "22648d389835bb2cd8f0177f20842e4696dffb27aa0fd1a0d5690a76083a0bab",
+  "package.json": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae",
+  "version.js": "c5140b5b335c9d00daa3f1a1573c22bd8c82c2d789b0cb9d3ad02c9b4504bab5",
+  "version.json": "8cac5bb8b8e5d7d0040aa23f2c8a044fe999a25a75aba9b462f249ec1fa86c18"
+ }
+}

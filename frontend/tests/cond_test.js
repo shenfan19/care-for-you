@@ -203,6 +203,8 @@ check('不带病的人完全不被疾病引擎碰', (() => { const s = person([]
   await G.createPerson({ arch: 'paternal_grandpa', name: '爷爷', conditions: ['diabetes'], cond_set: { diabetes: { severity: 'advanced' } } });
   await G.createPerson({ arch: 'mom', name: '妈妈' });
   await G.load(); await CY.lm.load();
+  G.cfg.play.backend_provider = 'builtin';   /* 这一段测的是内置后端加疾病模型那条路，写进存档的设置，重新载入也照此；小包后端在 packs_test */
+  await CY.store.write('settings.ini', CY.ini.stringify(G.cfg));
   const gp = G.people.find(p => p.person.name === '爷爷'), mom = G.people.find(p => p.person.name === '妈妈');
   check('病情设置存进角色文件并随快照发出', gp.person.cond_set.diabetes.severity === 'advanced' && CY.protocol.person(gp).cond_set.diabetes.severity === 'advanced');
   check('疾病模型默认开着，有病的人才被积分', CY.ini.bool(G.cfg, 'play', 'condition_models'));

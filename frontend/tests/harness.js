@@ -23,6 +23,9 @@ for (const f of ['src/data/content.js', 'src/data/cards_packed.js', 'src/data/co
 const CY = ctx.CY, G = CY.game;
 /* 共享核心是 ES 模块，浏览器里用动态 import 载入，测试环境在虚拟环境外载入后放进去。CARE_LEGACY_INTEGRATOR=1 时不放，疾病模型仍用旧积分器，做新旧对比用 */
 if (!process.env.CARE_LEGACY_INTEGRATOR) CY.LMCore = require(path.join(root, 'src/backend/lm_sim/index.js')).LMCore;
+/* 小包后端与 opt 宿主用 frontend/lm 里由 LM 部署的运行时 lm-sim、lm-opt，同样在虚拟环境外载入 */
+CY.lmSim = require(path.join(root, 'lm/runtime/sim/index.js'));
+CY.opt.runtime = require(path.join(root, 'lm/runtime/opt/index.js'));
 /* 测试和仿真默认用加速模式（120 倍）：几分钟走完一天。普通模式（一比一）由专门的测试覆盖 */
 { const cfg = CY.ini.parse(CY.seed.files()['settings.ini']); cfg.time = cfg.time || {}; cfg.time.mode = 'fast'; cfg.time.fast_speed = '2'; mem.set('settings.ini', CY.ini.stringify(cfg)); }
 /* 默认不设休息日：在家办公的人周日有一部分时间休息，位置会随日期变，测试不能看哪天跑就变。休息日由专门的测试打开 */

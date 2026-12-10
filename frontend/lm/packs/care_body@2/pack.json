@@ -1,0 +1,344 @@
+{
+ "pack_version": 2,
+ "pack_id": "care_body@2",
+ "kind": "sim",
+ "source": "games/care/care_body",
+ "description": {
+  "problem": "The body of a family member in Care for You, stepped every five minutes of game time. Hunger, thirst and sleepiness for everyone, and diabetes, arthritis and low spirits for those who have them, joined where one acts on another.",
+  "method": "- Components: daily_needs for hunger, thirst and sleep; cond_diabetes, cond_arthritis and cond_depress, each switched on by has_diabetes, has_arthritis or has_depress, which are 0 here and set for a person by the game or a person file.\n- Eating reaches the glucose: the carbohydrate of a step is carb_per_satiety times the rise of the hunger level the game gave, plus the change a choice of dish makes.\n- High glucose makes thirsty: above 180 mg/dL the water deficit grows faster, in proportion to the excess.\n- Pain spoils sleep: in sleep, sleep pressure falls more slowly in proportion to joint pain.\n- Low spirits tire: awake, sleep pressure rises faster in proportion to how low the spirits are.\n- The outputs ending in _level are the levels of the needs of the game, 1 satisfied and 0 at the bottom; the other outputs are quantities of the body for curves.\n- The first plan, example_day, is a day with three meals, drinks and a night of sleep, for runs in the engine. The plan default only declares how the game writes its inputs; in play every meal and drink comes from the game.\n",
+  "limitations": "- The couplings are chosen by direction and given hand-picked magnitudes, not calibrated on measurements.\n- Mood and frailty stay with the game.\n"
+ },
+ "step_minutes": 5.0,
+ "start_date": "2026-01-01",
+ "inputs": {
+  "asleep": {
+   "unit": "dimensionless",
+   "value": 0,
+   "delivery": "level",
+   "description": "1 while the person sleeps, 0 awake."
+  },
+  "hour": {
+   "unit": "hour",
+   "value": 12,
+   "delivery": "level",
+   "description": "Hour of the day on the clock of the game, 0 to 24."
+  },
+  "inpatient": {
+   "unit": "dimensionless",
+   "value": 0,
+   "delivery": "level",
+   "description": "1 while the person stays in hospital, where needs are looked after by staff."
+  },
+  "relief_hunger": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the hunger level the game gave in the step"
+  },
+  "relief_thirst": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the thirst level the game gave in the step."
+  },
+  "relief_rest": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the rest level the game gave in the step."
+  },
+  "dm_carbs": {
+   "unit": "g",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "Carbohydrate of the meals eaten in the step."
+  },
+  "extra_carbs": {
+   "unit": "g",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "Carbohydrate added to or taken from a regular meal by a choice of dish, negative for a lighter meal."
+  },
+  "medication_dose": {
+   "unit": "dose",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "Doses of the medicine taken in the step."
+  },
+  "relief_sugar": {
+   "unit": "fraction",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "Rise of the level of the need to check the glucose the game gave in the step, 1 a full check."
+  },
+  "warmth": {
+   "unit": "index",
+   "value": 0,
+   "delivery": "total",
+   "description": "Warmth given to the joints in the step"
+  },
+  "relief_joint": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the joint level the game gave in the step."
+  },
+  "company_need": {
+   "unit": "fraction",
+   "value": 0.3,
+   "delivery": "level",
+   "description": "How much the person longs for company"
+  },
+  "company_lift": {
+   "unit": "index",
+   "value": 0,
+   "delivery": "total",
+   "description": "Listening or a walk outside together in the step"
+  },
+  "relief_lowmood": {
+   "unit": "fraction",
+   "value": 0,
+   "delivery": "total",
+   "description": "Rise of the level of the low-spirits need the game gave in the step."
+  }
+ },
+ "outputs": {
+  "hunger_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the hunger need."
+  },
+  "thirst_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the thirst need."
+  },
+  "rest_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the rest need."
+  },
+  "sugar_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the need to check the glucose."
+  },
+  "joint_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the joint need."
+  },
+  "lowmood_level": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "Level of the low-spirits need."
+  },
+  "dm_glucose": {
+   "unit": "mg/dL",
+   "bounds": [
+    70.0,
+    400.0
+   ],
+   "description": "Blood glucose."
+  },
+  "dm_avg": {
+   "unit": "mg/dL",
+   "bounds": [
+    70.0,
+    400.0
+   ],
+   "description": "Average glucose of the last three days."
+  },
+  "sleep_debt": {
+   "unit": "index",
+   "bounds": [
+    0.0,
+    3.0
+   ],
+   "description": "Debt of sleep, built up by staying awake while very sleepy."
+  },
+  "ar_flare": {
+   "unit": "fraction",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "description": "How bad the joints are today, 0 a good day, 1 a rough one."
+  }
+ },
+ "plans": [
+  "example_day",
+  "default"
+ ],
+ "people": [
+  "arthritis_advanced",
+  "arthritis_mild",
+  "depress_advanced",
+  "depress_mild",
+  "diabetes_advanced",
+  "diabetes_mild",
+  "paternal_grandpa",
+  "stage_child",
+  "stage_infant",
+  "stage_toddler"
+ ],
+ "signature": "a6bfc67b277907e7",
+ "parity": {
+  "relative": 1e-06,
+  "absolute": 1e-09
+ },
+ "versions": {
+  "package": "lm-sim",
+  "runtime": "0.2.0",
+  "contract": 2
+ },
+ "sources": [
+  {
+   "path": "games/care/care_body",
+   "sha256": "52acc12d9efab804f46f2965b92750791f22477bace3e0749fcd0198d0edd47e"
+  },
+  {
+   "path": "games/care/day",
+   "sha256": "826d05a3b1c0e5ecb10e08e8581a08e9d151d003b9dfb2521564c0b27fde6992"
+  },
+  {
+   "path": "games/care/daily_needs",
+   "sha256": "6c4c6319ba817e7a98e8f5f1c0c7518491a36ab108c5a1b27c1b45b0bca9b649"
+  },
+  {
+   "path": "games/care/cond_diabetes",
+   "sha256": "60455e4a9bd983b6f783200b742b217d7093833abb48ca84fb64b79311b756ec"
+  },
+  {
+   "path": "games/care/cond_arthritis",
+   "sha256": "33074f6c2b021665cfe98ed2d51d4b750a0a9462bcf39eb6af3082864565bafc"
+  },
+  {
+   "path": "games/care/cond_depress",
+   "sha256": "46db59306a28781f4c81497d19527bcdca818bb41520f7b0ed5bd246105997e9"
+  },
+  {
+   "path": "games/care/people/paternal_grandpa",
+   "sha256": "2535ed03c9da8db25c01e28153f97f079117fce5dfad3e029f73d7bd0c0685d3"
+  },
+  {
+   "path": "games/care/presets/stage_infant",
+   "sha256": "2c7fea89308dca3e13361dd624dcceb065d4c0446cdd704bf3e9b654d68a794b"
+  },
+  {
+   "path": "games/care/presets/stage_toddler",
+   "sha256": "5fd201f535d8116975ff9d9f9f76d17eab1de825e365ade29df5d6bdcb2635dc"
+  },
+  {
+   "path": "games/care/presets/stage_child",
+   "sha256": "851807837814619cc7ffd9e93f4d46def094364d0484ba0f6b85b6fd38ebbc11"
+  },
+  {
+   "path": "games/care/presets/diabetes_mild",
+   "sha256": "997731bf6abe8a7d428ba74afc9d39da7aa39f944e30304691706aaedc466055"
+  },
+  {
+   "path": "games/care/presets/diabetes_advanced",
+   "sha256": "6824058f3af3bd10c78b750a2f5838b8fbbf3e66c7337e6411a848e70dd97fec"
+  },
+  {
+   "path": "games/care/presets/arthritis_mild",
+   "sha256": "674b4071c58e6d4e8df36f656a3aa46d6a380eb56174aba94c16fdc5373307aa"
+  },
+  {
+   "path": "games/care/presets/arthritis_advanced",
+   "sha256": "3402284c82fb258c5134a28a5ea0b377a87083a2ea74d1274a50535e5e62dcb5"
+  },
+  {
+   "path": "games/care/presets/depress_mild",
+   "sha256": "6372e9c39ff6e1ac7f140d786c78b605441765f891010faed0b4af5a3a00a7d7"
+  },
+  {
+   "path": "games/care/presets/depress_advanced",
+   "sha256": "df3ce7d7c44d90dd6fbda264fc5dfa664136d83a05ca7fa4a9a52a9a23e47e5a"
+  }
+ ],
+ "built_at": "2026-12-09T15:49:41+00:00",
+ "checks": [
+  {
+   "name": "runs",
+   "result": "pass",
+   "detail": "1440 minutes on lm-sim"
+  },
+  {
+   "name": "parity",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 69 variables, within 1e-06"
+  },
+  {
+   "name": "parity paternal_grandpa",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 69 variables, within 1e-06"
+  },
+  {
+   "name": "parity stage_infant",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 69 variables, within 1e-06"
+  },
+  {
+   "name": "parity stage_toddler",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 69 variables, within 1e-06"
+  },
+  {
+   "name": "parity stage_child",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 69 variables, within 1e-06"
+  },
+  {
+   "name": "parity diabetes_mild",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 69 variables, within 1e-06"
+  },
+  {
+   "name": "parity diabetes_advanced",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 69 variables, within 1e-06"
+  },
+  {
+   "name": "parity arthritis_mild",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 69 variables, within 1e-06"
+  },
+  {
+   "name": "parity arthritis_advanced",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 69 variables, within 1e-06"
+  },
+  {
+   "name": "parity depress_mild",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 69 variables, within 1e-06"
+  },
+  {
+   "name": "parity depress_advanced",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 69 variables, within 1e-06"
+  }
+ ],
+ "status": "draft",
+ "digest": "0c87230a0a33439271a2382d398ce7dc4686cd439e9be08c85c6563a441b8b02"
+}

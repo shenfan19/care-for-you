@@ -2,10 +2,15 @@
 
 ## Unreleased
 
+## 1.0.0, 2026-12-10
+
 ### 中文
 
-- 新增 LM 小包后端：设置的高级设置里后端选 pack，`frontend/packs` 里装的 Life Matters 小包在浏览器里推进对应的需求，现装的糖尿病小包推进得糖尿病角色的血糖需求。小包由 LM 参考引擎的导出页安装，打包进页面随版本发布；网页从本地文件夹打开时退回内置后端。原有的内置后端和 lm 积分后端保留。
-- 看护调度的规则移到 `src/opt`，适配层经 opt 宿主按 Life Matters 的 opt 合同决策，可以换上离线调好参数的 opt 包；默认行为不变。
+这一版换了后端：全家人的饥饿、口渴、困与几种病带来的需求，默认由 Life Matters 模型库里的健康模拟在浏览器里推进。
+
+- 新增 LM 小包后端，并成为默认后端（已有的存档要在设置的高级设置里把后端改成 pack 一次）：`frontend/lm` 里装的 Life Matters 小包在浏览器里推进全家人的饥饿、口渴、困，以及糖尿病、关节炎、情绪低落带来的需求。身体来自模型库 `models/games/care` 的主模型，几处相互牵连：吃下去的碳水推高血糖，血糖高了更渴，关节疼睡不踏实，情绪低落容易累。做饭、喂水、热敷、陪着说话，凡是游戏里让需求好转的事都作为照护进入模型。婴儿、幼儿、儿童与病情轻重有各自的起点，爷爷用模型库里他自己的人物主文件。`frontend/lm/deploy.yaml` 写向 LM 要哪些小包，`adapter.yaml` 写游戏的需求与动作对应模型的哪个变量，小包与运行时由 LM 参考引擎的 lm_pack 插件部署，打包进页面随版本发布；身体的时间跟着游戏给需求用的时间走，加速档按配速放慢，与内置后端一致；网页从本地文件夹打开时退回内置后端。原有的内置后端和 lm 积分后端保留。
+- 记录回到游戏窗体下面：发生的事放在窗体下方的页面里，一直展开，新的在上，往下排；列表高度有上限，手机竖屏是屏幕的六成，宽屏最高 520 像素，在框里滚动，来了新记录也停在你看的位置；一次显示 200 条，“再看一些”每次再加 200 条。宽屏和手机一样，不再收在窗体底部，也不再是手机上的贴底抽屉。
+- 看护调度的规则移到 `src/opt`，适配层经 opt 宿主按 Life Matters 的 opt 合同决策，可以换上离线调好参数的 opt 包；默认行为不变。opt 宿主另有 diet 槽，装着由主模型优化块生成的决策包，能借角色的身体试算晚饭的几个选项，按之后一天的平均血糖打分，界面暂不显示。
 - 页面打开时向作者自建的匿名计数服务记一次访问，只用来统计访问人数，不发送存档，也不发送任何能识别你的编号；服务器用来当天去重的哈希只保留当天和前一天。关于里的数据与隐私单列一段说明，九种语言都有。
 - 加入俄语界面：设置、开局、商店、日历、结算和关于都有俄语，角色名称也有俄语；台词和来客暂时显示英文。
 - 网站部署时由 Cloudflare 运行 `node tools/predeploy.js`，自动把卡片和配置的 YAML 打包成页面读取的脚本，检查不通过就不部署。
@@ -15,8 +20,11 @@
 
 ### English
 
-- A new LM pack backend: choose pack as the backend in the advanced settings, and the Life Matters packs installed in `frontend/packs` move the needs they answer in the browser; the diabetes pack installed now moves the blood sugar need of a character with diabetes. Packs are installed by the export page of the LM Reference Engine and packed into the page, so they ship with a release; a page opened from a local folder falls back to the built-in backend. The built-in and lm backends stay.
-- The rule of care dispatch moved to `src/opt`; the adapter decides through the opt host by the opt contract of Life Matters, so an opt pack with parameters tuned offline can replace them. The default behaviour is unchanged.
+This version changes the backend: hunger, thirst, sleepiness and the needs some conditions bring are moved by default by a health simulation from the Life Matters model library, running in the browser.
+
+- A new LM pack backend, now the default backend (an existing save switches once to pack in the advanced settings): the Life Matters packs installed in `frontend/lm` move hunger, thirst and sleepiness for the whole family, and the needs that diabetes, arthritis and low spirits bring, in the browser. The body comes from the main model in `models/games/care` of the model library, and its parts act on each other: carbohydrate eaten raises the glucose, high glucose makes thirsty, joint pain spoils sleep, and low spirits tire. Cooking, bringing water, a warm pack, a quiet talk, anything in the game that makes a need better, reaches the model as care. Infants, toddlers, children and the severity of a condition have their own starting values, and the grandfather starts from his own person file in the library. `frontend/lm/deploy.yaml` names the packs the game asks LM for, and `adapter.yaml` maps the needs and actions of the game to variables of the model. The packs and runtimes are deployed by the lm_pack plugin of the LM Reference Engine and packed into the page, so they ship with a release; the body runs on the same time the game gives the needs, slowed by the pace in the fast modes as the built-in backend is; a page opened from a local folder falls back to the built-in backend. The built-in and lm backends stay.
+- The log is back below the game window: what happened sits in the page under the window, always open, newest first. The list has a height limit, six tenths of the screen on a phone held upright and at most 520 px on a wide screen, and scrolls in its box, staying where you are when new entries arrive; it shows 200 entries, and More adds 200 each time. The same on wide screens and phones, no longer folded into the bottom of the window or a bottom sheet on phones.
+- The rule of care dispatch moved to `src/opt`; the adapter decides through the opt host by the opt contract of Life Matters, so an opt pack with parameters tuned offline can replace them. The default behaviour is unchanged. The opt host also has a diet slot holding a decider made from the optimization block of the main model; it tries the choices for dinner on the body of a character and scores them by the mean glucose of the day after. The interface does not show it yet.
 - Opening the page records one visit with the author’s own anonymous counting service, used only to count visitors; no save and no identifier are sent, and the hash the server uses to count a visitor once a day is kept only for that day and the next. Data and privacy in About explains this in its own paragraph in all nine languages.
 - Added a Russian interface: settings, the opening, the shop, the calendar, the day summary and About are in Russian, and so are the character names; dialogue and visitors show in English for now.
 - Cloudflare now runs `node tools/predeploy.js` when it deploys the site: it packs the card and config YAML into the scripts the page loads and stops the deployment if a check fails.

@@ -1,72 +1,147 @@
-/* 小包后端：设置里 backend_provider 选 pack 时用。frontend/packs 里每个 sim 槽装一个 LM 小包，由 LM 参考引擎的导出页安装，
-   打包进 src/data/packs_packed.js。本模块在浏览器里为每个角色、每个槽建一个 LM 核心实例，按 sim 合同推进，和远程后端说的是同一套合同，
-   只是传输换成了页面里的函数调用。
+/* 小包后端：设置里 backend_provider 选 pack 时用。frontend/lm 是游戏与 LM 的接口文件夹，由 LM 参考引擎的 lm_pack 插件按 lm/deploy.yaml 部署：
+   身体小包放在 body 这类 sim 槽里，运行时 lm-sim 在 lm/runtime/sim，打包进 src/data/packs_packed.js 的是小包与 lm/adapter.yaml。
+   本模块在浏览器里为每个 sim 槽建一个 lm-sim 核心，每个角色是其中一个主体，按 sim 合同第 2 版推进，用的是 LM 模型自己的变量名。
+   游戏的状态与照护写进模型，模型的输出写回需求，界面不显示模型里的量。
 
-   哪些角色用哪个槽：小包的读数经 data/lm/concepts.yaml 对到需求，角色身上有其中任何一项需求，这个槽就为他建核心。
-   例如糖尿病小包的读数 glycemic_level 对到需求 sugar，只有得了糖尿病的角色有 sugar。
-   写入：角色这一步做过的动作经同一份 concepts.yaml 写成手柄，核心不收的手柄由 core_remote.handlesFor 丢掉。
-   读出：读数经 core_remote.fromReadouts 变成需求指令，这些需求由核心驱动，游戏本体不再自己涨。
-   钟：核心建好时按游戏当天的分钟数对钟，小包里的默认预设，例如三餐，按这个钟发生。
+   哪些角色进核心：adapter.yaml 的 species 里的物种，身上有 needs 里任何一项需求。
+   起点：people.json 里的预设依次叠加，年龄段 stage_<阶段>，病情 <疾病>_<轻重>，再是与角色卡编号同名的人物主文件；
+         然后按角色的病设开关参数，按个性速率倍数设 speed 参数。钟对到游戏当天的分钟数。
+   照护：每项需求，游戏这一步把水平拉高了多少，就写进它的 relief 输入，凡是动了需求的动作、事件、来客都算；第一步把模型对齐到游戏的值。
+   写入：另有动作写的输入，例如吃药、热敷、陪着说话；state 与 world 按快照字段每步写入，例如睡着、住院、钟点。小包不收的输入丢掉并记警告。
+   读出：输出变量是需求的水平，1 满足，0 见底，直接成为需求指令，这些需求由核心驱动，游戏本体不再自己涨。
 
-   事件、台词、谁向谁求助仍由内置后端管。小包没打包、核心没载入或网页从本地文件夹打开时，ready 为 false，路由退回内置后端。
-   旧的积分后端 lm.js 和内置后端 local.js 原样保留，设置里可以随时切回去对比。 */
+   事件、台词、谁向谁求助仍由内置后端管。小包没打包、运行时没载入或网页从本地文件夹打开时，ready 为 false，路由退回内置后端。 */
 (function (CY) {
   const HERE = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : null;
-  const K = CY.packs = { error: null, cores: {}, sims: null, warnings: [], CONTRACT: 1 };   /* const-ok 合同版本 */
-  K.boot = async () => { if (!CY.LMCore && HERE) CY.LMCore = (await import(new URL('lm_sim/index.js', HERE).href)).LMCore; };
+  const K = CY.packs = { error: null, cores: {}, sims: null, adapter: null, emitted: {}, warnings: [], CONTRACT: 2 };   /* const-ok 合同版本 */
+  K.boot = async () => { if (!CY.lmSim && HERE) CY.lmSim = await import(new URL('../../lm/runtime/sim/index.js', HERE).href); };
   if (HERE) K.boot().catch(e => { K.error = String(e && e.message || e); });
 
   const note = w => { if (!K.warnings.includes(w)) K.warnings.push(w); };
+  const clamp01 = x => Math.min(1, Math.max(0, x));
+  const at = (obj, path) => String(path).split('.').reduce((o, k) => (o === undefined || o === null ? undefined : o[k]), obj);
+  const asNumber = x => (typeof x === 'number' ? x : x ? 1 : 0);
+  K.config = () => {
+    if (!K.adapter) {
+      const a = (CY.lmPacks && CY.lmPacks.adapter) ? jsyaml.load(CY.lmPacks.adapter) : null;
+      K.adapter = Object.assign({ species: [], relief_min: 0, needs: {}, actions: {}, state: {}, world: {}, conditions: {}, rates: {} }, a || {});
+    }
+    return K.adapter;
+  };
   /* 槽里的 sim 小包，核对合同版本，算出每个小包管哪些需求 */
   K.load = () => {
     if (K.sims) return K.sims;
-    const L = CY.lmPacks || { slots: {}, packs: {} }, T = CY.game.T(), cfg = jsyaml.load(T['templates/lm/concepts.yaml']);
-    const byConcept = {}; for (const n in cfg.needs) byConcept[cfg.needs[n]] = n;
+    const L = CY.lmPacks || { slots: {}, packs: {} }, A = K.config();
     K.sims = [];
     for (const [slot, id] of Object.entries(L.slots || {})) {
       const p = L.packs[id];
       if (!p || p.pack.kind !== 'sim') continue;
       if (p.pack.versions.contract !== K.CONTRACT) { note(`${id} 是 sim 合同 ${p.pack.versions.contract}，这里说 ${K.CONTRACT}，不用`); continue; }
-      const caps = { readouts: p.pack.readouts, handles: Object.fromEntries(Object.entries(p.pack.handles).map(([c, h]) => [c, { mode: h.mode }])) };
-      K.sims.push({ slot, id, model: p.model, bridge: p.bridge, caps, needs: p.pack.readouts.map(c => byConcept[c]).filter(Boolean) });
+      const needs = {};
+      for (const [n, m] of Object.entries(A.needs)) {
+        if (!(m.out in p.pack.outputs)) { note(`需求 ${n} 对到的 ${m.out} 不是 ${id} 的输出`); continue; }
+        if (m.relief && !(m.relief in p.pack.inputs)) { note(`需求 ${n} 的照护输入 ${m.relief} 不是 ${id} 的输入`); continue; }
+        needs[n] = m;
+      }
+      K.sims.push({ slot, id, pack: p.pack, model: p.model, people: p.people || {}, needs });
     }
     return K.sims;
   };
-  K.ready = () => !!(CY.LMCore && !K.error && CY.lmPacks && K.load().length);
+  K.ready = () => !!(CY.lmSim && !K.error && CY.lmPacks && K.load().length);
 
-  const coreFor = (sim, pid, dayMinutes) => {
-    const key = sim.slot + '|' + pid;
-    let c = K.cores[key];
-    if (!c) {
-      c = K.cores[key] = new CY.LMCore({ model: sim.model, bridge: sim.bridge });
-      const r = c.init({ v: 1, kind: 'init', vocabulary_version: sim.bridge.vocabulary_version, subjects: [{ id: pid, clock: { minute_of_day: dayMinutes } }] });
-      for (const w of (r.subjects[0] || {}).warnings || []) note(w);
+  const coreOf = sim => K.cores[sim.slot] || (K.cores[sim.slot] = new CY.lmSim.LMCore({ model: sim.model, pack: sim.pack }));
+  /* 这个角色进不进这个槽的核心，管哪几项需求 */
+  const needsOf = (sim, s, p) => {
+    const A = K.config();
+    if (A.species.length && !A.species.includes(s.species)) return [];
+    return Object.keys(sim.needs).filter(n => n in p.state.needs);
+  };
+  /* 角色的起点：预设叠加，再按病与个性设参数 */
+  K.subjectFor = (sim, s, dayMinutes) => {
+    const A = K.config(), P = sim.people, overrides = {};
+    let seed = null;
+    const use = name => { const e = P[name]; if (!e) return; Object.assign(overrides, e.overrides || {}); if (e.seed !== undefined && e.seed !== null) seed = e.seed; };
+    use('stage_' + s.stage);
+    for (const c of s.conditions || []) { const sev = ((s.cond_set || {})[c] || {}).severity; if (sev) use(c + '_' + sev); }
+    use(s.card);
+    for (const [c, v] of Object.entries(A.conditions)) if (v in sim.model.variables) overrides[v] = (s.conditions || []).includes(c) ? 1 : 0;
+    for (const [n, v] of Object.entries(A.rates)) if (v in sim.model.variables && s.rate_mult && typeof s.rate_mult[n] === 'number') overrides[v] = s.rate_mult[n];
+    return { id: s.id, overrides, seed, clock: { minute_of_day: dayMinutes } };
+  };
+  /* 一个角色这一次推进的写入：照护、动作，加按快照字段每步写的输入。withState 为 false 时只写动作，给 opt 试算候选用 */
+  K.writesFor = (s, sim, withState, world) => {
+    const A = K.config(), out = [], inputs = sim.pack.inputs;
+    for (const a of s.actions || []) for (const w of A.actions[a.id] || []) {
+      if (!(w.var in inputs)) { note(`动作 ${a.id} 写的 ${w.var} 不是 ${sim.id} 的输入`); continue; }
+      out.push({ var: w.var, value: w.value, source: a.source || 'player' });
     }
-    return c;
+    if (withState === false) return out;
+    for (const [v, spec] of Object.entries(A.state)) {
+      const x = at(s, spec.from);
+      if (!(v in inputs) || x === undefined || x === null) continue;
+      out.push({ var: v, value: spec.flip ? 1 - asNumber(x) : asNumber(x), source: 'event' });
+    }
+    for (const [v, path] of Object.entries(A.world)) { const x = at(world || {}, path); if (v in inputs && typeof x === 'number') out.push({ var: v, value: x, source: 'event' }); }
+    /* 照护量记下后就算交给了模型，基准改成游戏现在的值，模型这次没走一步时也不会重复计入 */
+    const last = K.emitted[s.id] = K.emitted[s.id] || {};
+    for (const n of needsOf(sim, s, CY.game.get(s.id) || { state: { needs: s.needs || {} } })) {
+      const m = sim.needs[n], now = (s.needs || {})[n];
+      if (!m.relief || typeof now !== 'number' || typeof last[n] !== 'number') continue;
+      const d = now - last[n];
+      if (Math.abs(d) > A.relief_min) { out.push({ var: m.relief, value: d, source: 'player' }); last[n] = now; }
+    }
+    return out;
   };
 
+  /* 身体走多少分钟：和游戏给需求用的时间一致。钟面分钟乘配速，流速超过配速基准时需求按比例放慢；
+     测试档再乘需求加速的倍数。钟点照旧由 world 每步写入，所以几点吃饭、几点算夜里不受影响 */
+  K.bodyMinutes = minutes => {
+    const G = CY.game, pace = G.pace ? G.pace() : 1, boost = G.freq && G.freq() === 'test' ? G.E('game').test_boost : 1;
+    return minutes * pace * boost;
+  };
   /* req 是 tick 的 drive 请求；返回 { directives, drives }，格式和远程后端一样 */
   K.drive = req => {
     const G = CY.game, out = { directives: [], drives: {} };
     if (!K.ready() || req.trigger !== 'tick') return out;
     for (const sim of K.load()) {
-      const readouts = {};
+      const core = coreOf(sim), subjects = [], mine = {};
       for (const s of req.people || []) {
         const p = G.get(s.id);
-        if (!p || !sim.needs.some(n => n in p.state.needs)) continue;
-        const core = coreFor(sim, s.id, req.world.day_minutes);
-        const handles = CY.coreRemote.handlesFor(s.actions || [], sim.caps);
-        const r = core.step({ v: 1, kind: 'step', minutes: req.minutes, subjects: [{ id: s.id, handles }] });
-        const sub = r.subjects[0] || {};
-        for (const w of sub.warnings || []) note(w);
-        readouts[s.id] = sub.readouts || {};
+        if (!p) continue;
+        const needs = needsOf(sim, s, p);
+        if (!needs.length) continue;
+        mine[s.id] = needs;
+        if (!core.subjects.has(String(s.id))) {
+          const r = core.add(K.subjectFor(sim, s, req.world.day_minutes));
+          for (const w of r.warnings || []) note(w);
+          K.emitted[s.id] = Object.fromEntries(needs.map(n => [n, r.outputs[sim.needs[n].out]]));
+        }
+        subjects.push({ id: s.id, writes: K.writesFor(s, sim, true, req.world) });
       }
-      const cr = CY.coreRemote.fromReadouts(readouts, sim.caps);
-      out.directives.push(...cr.directives);
-      for (const pid in cr.drives) out.drives[pid] = (out.drives[pid] || []).concat(cr.drives[pid]);
+      if (!subjects.length) continue;
+      const before = Object.fromEntries(subjects.map(x => [x.id, core.read([x.id]).subjects[0].t]));
+      const r = core.step({ v: K.CONTRACT, kind: 'step', minutes: K.bodyMinutes(req.minutes), subjects });
+      for (const sub of r.subjects) {
+        for (const w of sub.warnings || []) note(w);
+        const emitted = K.emitted[sub.id] = K.emitted[sub.id] || {};
+        /* 模型这次没走满一步时输出还是旧的，不写回需求，游戏刚做的照护不被盖掉；需求仍算由核心驱动，游戏不自己涨 */
+        const moved = sub.t !== before[sub.id];
+        for (const n of mine[sub.id] || []) {
+          (out.drives[sub.id] = out.drives[sub.id] || []).push(n);
+          const x = sub.outputs[sim.needs[n].out];
+          if (!moved || typeof x !== 'number' || !isFinite(x)) continue;
+          emitted[n] = clamp01(x);
+          out.directives.push({ op: 'need_set', person: sub.id, need: n, value: emitted[n] });
+        }
+      }
     }
     return out;
   };
-  K.forget = pid => { for (const k of Object.keys(K.cores)) if (k.endsWith('|' + pid)) delete K.cores[k]; };
-  K.reset = () => { K.cores = {}; K.sims = null; };
+  /* 某个 sim 槽里这个角色的核心，给 opt 的预测口用；角色还没有主体时为 null */
+  K.coreFor = (pid, slot) => {
+    for (const sim of K.load()) if ((!slot || sim.slot === slot) && K.cores[sim.slot] && K.cores[sim.slot].subjects.has(String(pid))) return { core: K.cores[sim.slot], sim };
+    return null;
+  };
+  K.forget = pid => { for (const c of Object.values(K.cores)) c.remove(pid); delete K.emitted[pid]; };
+  K.reset = () => { K.cores = {}; K.sims = null; K.adapter = null; K.emitted = {}; };
 })(globalThis.CY = globalThis.CY || {});

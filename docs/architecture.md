@@ -35,7 +35,8 @@ flowchart LR
   G --> W
 ```
 
-- Built in: ships with the game and runs in the browser. Only probability tables, no AI, no heavy back end. This is the default.
+- Health simulation (`pack`, the default since 1.0.0): the body of every person, hunger, thirst, sleepiness and the needs of diabetes, arthritis and low spirits, is stepped in the page by lm-sim, the runtime of Life Matters, running the body pack in `frontend/lm`. `src/backend/packs.js` is the adapter: it starts each person from the presets and person files compiled into the pack, writes the care the game gave and the state of the person (asleep, in hospital, the hour) into the inputs of the model every step, and turns the outputs back into needs. Events, lines and requests for help still come from the built-in back end. Section 6 says where the pack comes from.
+- Built in (`builtin`): ships with the game and runs in the browser. Only probability tables, no AI, no heavy back end. It runs alongside the health simulation, and alone when the page is opened from a local folder.
 - Remote: set `backend_provider` to `http` in the advanced settings and the same protocol goes to your own process. The game first sends a hello. The reply says which of events, strategies and lines the back end handles, and which variables it integrates itself. Everything it does not claim stays with the built-in back end. If the remote fails, the game falls back to the built-in one and says so once. Two back ends are in the repository: `backend_basic` and `backend_lm_ai`.
 - Disease models: a small LM-format integrator inside the page, see section 5. It is not a process and works together with the other two.
 
@@ -157,3 +158,16 @@ Where each kind of number lives:
 - Settings defaults, such as the remote backend timeout and the AI `temperature` and `max_tokens`, are written once in the settings schema in `src/core/ini.js`.
 - Program and protocol numbers stay in code: file format versions, decimal places and string length limits in the protocol, integration substeps, handshake caching, key derivation parameters. Such a line carries a `const-ok` comment with the reason, and the check skips it.
 - Rendering and interface numbers in `src/world` and `src/ui` (coordinates, sizes, colours, animation timings, pitches) stay in code and are not checked; `node tools/lint_constants.js --all` counts them.
+
+## 6. The lm folder: packs from Life Matters
+
+`frontend/lm` is the one folder through which the game meets Life Matters. Two files in it are written for the game: `deploy.yaml`, which names the files of the model library the game needs, and `adapter.yaml`, which maps needs, actions and fields of the snapshot to variables of the model. The rest is written by `python plugins/lm_pack/lm_pack.py deploy <path to frontend/lm>` in the Life Matters Reference Engine and is not edited by hand.
+
+| Path | Content |
+|---|---|
+| `slots.json` | The pack of every slot: `body`, the health simulation, and `diet`, a decider for the choice of dinner |
+| `packs/care_body@2/` | The main model `models/games/care/care_body` of the library with its imports merged (`model.json`), the presets and person files compiled in (`people.json`), the inputs and outputs (`pack.json`), and the checks it passed |
+| `packs/care_body_opt@2/` | The decider made from the optimization block of the same model |
+| `runtime/sim`, `runtime/opt` | lm-sim and lm-opt, the code that runs the packs, copied with a stamp |
+
+`tools/build_packs.js` packs the packs and `adapter.yaml` into `src/data/packs_packed.js`, so they ship with a release; `tools/predeploy.js` checks the copy. The body runs on the same time the game gives the needs: game minutes times the pace, and times the boost of the test frequency.

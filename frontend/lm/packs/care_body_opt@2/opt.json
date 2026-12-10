@@ -1,0 +1,34 @@
+{
+ "kind": "rollout",
+ "name": "care_body_opt@2",
+ "for_sim": "care_body@2",
+ "objectives": [
+  {
+   "variable": "dm_glucose",
+   "metric": "mean",
+   "direction": "minimize"
+  }
+ ],
+ "constraints": [],
+ "decisions": [
+  {
+   "variable": "extra_carbs",
+   "range": [
+    -20.0,
+    25.0
+   ],
+   "values": [
+    -20.0,
+    2.5,
+    25.0
+   ],
+   "time_start": "18:30",
+   "time_end": "19:00",
+   "label": "Carbohydrate added to or taken from dinner by the dish chosen"
+  }
+ ],
+ "horizon_minutes": 1440,
+ "max_evaluations": 64,
+ "grid": 3,
+ "method_offline": "nsga2"
+}

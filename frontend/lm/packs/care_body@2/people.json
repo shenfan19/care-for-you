@@ -1,0 +1,90 @@
+{
+ "paternal_grandpa": {
+  "overrides": {
+   "has_diabetes": 1,
+   "dm_sens": 0.4,
+   "dm_glucose": 150.0,
+   "dm_avg": 150.0
+  },
+  "seed": 1951,
+  "source": "games/care/people/paternal_grandpa"
+ },
+ "stage_infant": {
+  "overrides": {
+   "k_hunger": 0.22,
+   "k_water_loss": 0.1,
+   "k_rest": 0.12
+  },
+  "seed": null,
+  "source": "games/care/presets/stage_infant"
+ },
+ "stage_toddler": {
+  "overrides": {
+   "k_hunger": 0.15,
+   "k_rest": 0.08
+  },
+  "seed": null,
+  "source": "games/care/presets/stage_toddler"
+ },
+ "stage_child": {
+  "overrides": {
+   "k_hunger": 0.1
+  },
+  "seed": null,
+  "source": "games/care/presets/stage_child"
+ },
+ "diabetes_mild": {
+  "overrides": {
+   "has_diabetes": 1,
+   "dm_sens": 0.7,
+   "dm_glucose": 125.0,
+   "dm_avg": 125.0
+  },
+  "seed": null,
+  "source": "games/care/presets/diabetes_mild"
+ },
+ "diabetes_advanced": {
+  "overrides": {
+   "has_diabetes": 1,
+   "dm_sens": 0.3,
+   "dm_glucose": 165.0,
+   "dm_avg": 165.0
+  },
+  "seed": null,
+  "source": "games/care/presets/diabetes_advanced"
+ },
+ "arthritis_mild": {
+  "overrides": {
+   "has_arthritis": 1,
+   "ar_k": 0.035,
+   "ar_flare_gain": 0.8
+  },
+  "seed": null,
+  "source": "games/care/presets/arthritis_mild"
+ },
+ "arthritis_advanced": {
+  "overrides": {
+   "has_arthritis": 1,
+   "ar_k": 0.07,
+   "ar_flare_gain": 1.6
+  },
+  "seed": null,
+  "source": "games/care/presets/arthritis_advanced"
+ },
+ "depress_mild": {
+  "overrides": {
+   "has_depress": 1,
+   "dp_k": 0.028
+  },
+  "seed": null,
+  "source": "games/care/presets/depress_mild"
+ },
+ "depress_advanced": {
+  "overrides": {
+   "has_depress": 1,
+   "dp_k": 0.055
+  },
+  "seed": null,
+  "source": "games/care/presets/depress_advanced"
+ }
+}

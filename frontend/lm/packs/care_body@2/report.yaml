@@ -1,0 +1,74 @@
+pack_id: care_body@2
+status: draft
+checks:
+- name: runs
+  result: pass
+  detail: 1440 minutes on lm-sim
+- name: parity
+  result: pass
+  detail: lm-sim against the engine over a day, 69 variables, within 1e-06
+- name: parity paternal_grandpa
+  result: pass
+  detail: lm-sim against the engine over a day, 69 variables, within 1e-06
+- name: parity stage_infant
+  result: pass
+  detail: lm-sim against the engine over a day, 69 variables, within 1e-06
+- name: parity stage_toddler
+  result: pass
+  detail: lm-sim against the engine over a day, 69 variables, within 1e-06
+- name: parity stage_child
+  result: pass
+  detail: lm-sim against the engine over a day, 69 variables, within 1e-06
+- name: parity diabetes_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 69 variables, within 1e-06
+- name: parity diabetes_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 69 variables, within 1e-06
+- name: parity arthritis_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 69 variables, within 1e-06
+- name: parity arthritis_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 69 variables, within 1e-06
+- name: parity depress_mild
+  result: pass
+  detail: lm-sim against the engine over a day, 69 variables, within 1e-06
+- name: parity depress_advanced
+  result: pass
+  detail: lm-sim against the engine over a day, 69 variables, within 1e-06
+sources:
+- path: games/care/care_body
+  sha256: 52acc12d9efab804f46f2965b92750791f22477bace3e0749fcd0198d0edd47e
+- path: games/care/day
+  sha256: 826d05a3b1c0e5ecb10e08e8581a08e9d151d003b9dfb2521564c0b27fde6992
+- path: games/care/daily_needs
+  sha256: 6c4c6319ba817e7a98e8f5f1c0c7518491a36ab108c5a1b27c1b45b0bca9b649
+- path: games/care/cond_diabetes
+  sha256: 60455e4a9bd983b6f783200b742b217d7093833abb48ca84fb64b79311b756ec
+- path: games/care/cond_arthritis
+  sha256: 33074f6c2b021665cfe98ed2d51d4b750a0a9462bcf39eb6af3082864565bafc
+- path: games/care/cond_depress
+  sha256: 46db59306a28781f4c81497d19527bcdca818bb41520f7b0ed5bd246105997e9
+- path: games/care/people/paternal_grandpa
+  sha256: 2535ed03c9da8db25c01e28153f97f079117fce5dfad3e029f73d7bd0c0685d3
+- path: games/care/presets/stage_infant
+  sha256: 2c7fea89308dca3e13361dd624dcceb065d4c0446cdd704bf3e9b654d68a794b
+- path: games/care/presets/stage_toddler
+  sha256: 5fd201f535d8116975ff9d9f9f76d17eab1de825e365ade29df5d6bdcb2635dc
+- path: games/care/presets/stage_child
+  sha256: 851807837814619cc7ffd9e93f4d46def094364d0484ba0f6b85b6fd38ebbc11
+- path: games/care/presets/diabetes_mild
+  sha256: 997731bf6abe8a7d428ba74afc9d39da7aa39f944e30304691706aaedc466055
+- path: games/care/presets/diabetes_advanced
+  sha256: 6824058f3af3bd10c78b750a2f5838b8fbbf3e66c7337e6411a848e70dd97fec
+- path: games/care/presets/arthritis_mild
+  sha256: 674b4071c58e6d4e8df36f656a3aa46d6a380eb56174aba94c16fdc5373307aa
+- path: games/care/presets/arthritis_advanced
+  sha256: 3402284c82fb258c5134a28a5ea0b377a87083a2ea74d1274a50535e5e62dcb5
+- path: games/care/presets/depress_mild
+  sha256: 6372e9c39ff6e1ac7f140d786c78b605441765f891010faed0b4af5a3a00a7d7
+- path: games/care/presets/depress_advanced
+  sha256: df3ce7d7c44d90dd6fbda264fc5dfa664136d83a05ca7fa4a9a52a9a23e47e5a
+note: 'draft: made from library files that have not been reviewed; the checks say
+  only that the pack runs as the engine does.'

@@ -12,7 +12,7 @@ The repository has three backends, all using the same protocol:
 
 In the advanced section of the settings:
 
-- backend_provider: builtin or http. After switching to http the game sends requests to backend_url. On errors it falls back to the built-in backend automatically and says so only once.
+- backend_provider: pack, builtin, lm or http. pack, the default since 1.0.0, is the health simulation of Life Matters running in the page, see [docs/architecture.md](docs/architecture.md) section 6; it speaks the sim contract of Life Matters in the page, not this protocol, and leaves events, lines and requests for help to the built-in backend. A save made before 1.0.0 keeps the value it has, so it switches to pack here once. builtin uses the probability tables for everything. After switching to http the game sends requests to backend_url. On errors it falls back to the built-in backend automatically and says so only once.
 - backend_url: address of the remote backend, for example http://127.0.0.1:8787/ for the basic backend and http://127.0.0.1:8788/ for an integrator backend.
 - backend_timeout: timeout of a single request in milliseconds, default 4000.
 - backend_send_names: when true, snapshots carry the characters' names. Default is off.

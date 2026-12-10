@@ -1,4 +1,4 @@
-/* 发生的事。记录在游戏窗体里：收起时窗体底部只有最新的一句，点一下展开成面板；说过的话仍然记在人物文件夹里，不在页面上单列。
+/* 发生的事。记录在游戏窗体下面的页面里，一直展开，新的在上，往下排，列表有高度上限，在框里滚动；说过的话仍然记在人物文件夹里，不在页面上单列。
    标签可以注册：U.registerLogTab({ id, label, visible, render, bind, sig })，别的模块自己挂上来，记录本身不知道它们是谁，没有它们也完整；
    U.logView 是记录当前的选择（看谁的），挂上来的标签可以读，也可以用 U.logGo(标签, 谁) 把记录切过去，这是记录和统计联动的唯一接口。 */
 (function (CY) {
@@ -12,22 +12,19 @@
   U.typeName = typeName;
   const fmtT = ts => { const d = new Date(ts); return t('fmt.datetime', { m: d.getMonth() + 1, d: d.getDate(), hh: String(d.getHours()).padStart(2, '0'), mm: String(d.getMinutes()).padStart(2, '0') }); };
   const fmtC = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');   /* 游戏里的几点 */
-  const view = { who: '', more: 40, tab: 'events', cwho: '', off: {} };
+  /* 记录一次显示多少条，“再看一些”每次多加多少条；存档里的记录全部保留，这里只管界面 */
+  const FIRST = 200, MORE = 200;
+  const view = { who: '', more: FIRST, tab: 'events', cwho: '', off: {} };
   U.logView = view; U.logTabs = [];
   U.registerLogTab = tab => { U.logTabs.push(tab); };
-  /* 窗体里的记录面板：开合状态 */
-  U.logOpen = (() => { try { return localStorage.getItem('care.logopen') === '1'; } catch (e) { return false; } })();
-  const applyOpen = () => { const w = $('logwin'), b = $('logBar'); if (!w) return; w.classList.toggle('open', U.logOpen); if (U.room) U.room.classList.toggle('logopen', U.logOpen); if (b) b.setAttribute('aria-expanded', U.logOpen ? 'true' : 'false'); try { localStorage.setItem('care.logopen', U.logOpen ? '1' : '0'); } catch (e) { /* 记不住也没关系 */ } };
-  /* 展开后整个面板不超过四成高（宽屏是窗体的四成，手机是屏幕的四成），列表要有明确的最大高度才会滚动：
-     只靠弹性布局限不住，列表会被裁掉又滚不动 */
-  U.sizeLog = () => {
-    const w = $('logwin'), sc = w && w.querySelector('.logscroll'), hd = w && w.querySelector('.loghead'); if (!sc || !hd) return;
-    const narrow = window.innerWidth <= 640, limit = Math.floor((narrow ? window.innerHeight : (U.room ? U.room.clientHeight : window.innerHeight)) * 0.4);
-    sc.style.maxHeight = Math.max(60, limit - hd.offsetHeight - 16) + 'px';
-  };
-  if (typeof window !== 'undefined') window.addEventListener('resize', () => { if (U.sizeLog) U.sizeLog(); });
-  U.setLogOpen = on => { U.logOpen = !!on; applyOpen(); if (U.logOpen) U.renderFeed(true); };
-  U.logGo = (tab, who) => { if (who !== undefined) { view.who = who; view.more = 40; } if (tab) view.tab = tab; U.setLogOpen(true); U.renderFeed(true); };
+  /* 记录面板一直展开：logOpen 恒为真，留着给别的模块读 */
+  U.logOpen = true;
+  const applyOpen = () => { const w = $('logwin'); if (w) w.classList.add('open', 'below'); };
+  /* 列表的高度上限写在样式里（手机竖屏是屏幕高度的六成，宽屏最高 520 像素），超出的在框里滚动；重画时保持滚到的位置 */
+  let keepScroll = 0;
+  U.sizeLog = () => { const sc = $('logwin') && $('logwin').querySelector('.logscroll'); if (sc) { sc.style.maxHeight = ''; sc.scrollTop = keepScroll; sc.onscroll = () => { keepScroll = sc.scrollTop; }; } };
+  U.setLogOpen = () => { applyOpen(); U.renderFeed(true); };
+  U.logGo = (tab, who) => { if (who !== undefined) { view.who = who; view.more = FIRST; } if (tab) view.tab = tab; U.setLogOpen(true); const w = $('logwin'); if (w && w.scrollIntoView) w.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const SERIES_COLORS = ['#c8794a', '#4f9bb3', '#7aa05a', '#b36ab0', '#d1a23b', '#6f7fc4', '#c4566b', '#4aa08a', '#8a7a66', '#e0864f'];
   const QUIET_HIDES = ['event', 'self'];
 
@@ -89,12 +86,11 @@
     if (!ids.includes(view.tab)) view.tab = 'events';
     const tabBtn = (id, label) => `<button class="chip ${view.tab === id ? 'on' : ''}" data-tab="${id}">${esc(label)}</button>`;
     const tabBtns = ids.length > 1 ? `${tabBtn('events', t('feed.title'))}${curvesOn() ? tabBtn('curves', t('feed.tab_curves')) : ''}${extra.map(x => tabBtn(x.id, x.label())).join('')}` : '';
-    /* 展开后上面一条是固定的：标签在左，折叠按钮在最右；下面才是滚动的列表。收起时的那一条最新事件展开后不显示，免得和列表第一行重复 */
-    const fold = `<button class="logfold" id="logFold" title="${esc(t('btn.close'))}" aria-label="${esc(t('btn.close'))}">▾</button>`;
-    const row = (inner, withFold) => `<div class="logrow"><div class="chips scrollx">${inner}</div>${withFold ? fold : ''}</div>`;
-    const head = chipsInner => `<div class="loghead">${tabBtns ? row(tabBtns, !chipsInner) : ''}${chipsInner ? row(chipsInner, true) : ''}</div>`;
-    const wireFold = () => { const fb = $('logFold'); if (fb) fb.onclick = () => U.setLogOpen(false); U.sizeLog(); };
-    const goTab = () => root.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { view.tab = b.dataset.tab; U.renderFeed(true); });
+    /* 上面是标签与看谁的选择，下面是列表 */
+    const row = inner => `<div class="logrow"><div class="chips scrollx">${inner}</div></div>`;
+    const head = chipsInner => `<div class="loghead">${tabBtns ? row(tabBtns) : ''}${chipsInner ? row(chipsInner) : ''}</div>`;
+    const wireFold = () => { applyOpen(); U.sizeLog(); };
+    const goTab = () => root.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { view.tab = b.dataset.tab; keepScroll = 0; U.renderFeed(true); });
     const cur = extra.find(x => x.id === view.tab);
     if (cur) { root.innerHTML = head('') + '<div class="logscroll">' + cur.render(view) + '</div>'; goTab(); wireFold(); if (cur.bind) cur.bind(root, view); return; }
     if (view.tab === 'curves') {
@@ -110,8 +106,8 @@
       `<div class="logscroll">${stat}<div class="tlbox">${rows}` + (list.length > view.more ? `<div class="row" style="margin-top:8px"><button id="moreBtn">${esc(t('feed.more'))}</button></div>` : '') + '</div></div>';
     wireFold();
     goTab();
-    root.querySelectorAll('.chip[data-w]').forEach(b => b.onclick = () => { view.who = b.dataset.w; view.more = 40; U.renderFeed(true); });
-    const mb = $('moreBtn'); if (mb) mb.onclick = () => { view.more += 60; U.renderFeed(true); };
+    root.querySelectorAll('.chip[data-w]').forEach(b => b.onclick = () => { view.who = b.dataset.w; view.more = FIRST; keepScroll = 0; U.renderFeed(true); });
+    const mb = $('moreBtn'); if (mb) mb.onclick = () => { view.more += MORE; U.renderFeed(true); };
   };
 
 })(globalThis.CY = globalThis.CY || {});
