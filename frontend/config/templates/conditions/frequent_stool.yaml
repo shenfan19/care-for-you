@@ -1,0 +1,12 @@
+version: 1
+id: frequent_stool
+label: 便意频繁
+dispatch_care: true
+needs:
+  toilet: { label: 想上厕所, icon: "🚽", rate: 0.07 }
+actions:
+  stool_lead: { label: 陪着去厕所, hold: 3, min: 6, effect: { toilet: 0.9 } }
+  stool_selftoilet: { label: 自己去厕所, selfonly: true, self: [adult, elder], hold: 1, min: 5, effect: { toilet: 0.8 } }
+lines:
+  request:
+    toilet: ["{ta}又想去厕所了，说今天已经去了好几次。", "{ta}揉了揉肚子，问厕所现在有人吗？"]

@@ -1,13 +1,21 @@
 # Changelog
 
-## Unreleased
+## 1.1.0, 2026-12-10
 
 ### 中文
 
+- LM Pack 导出现在可直接安装到 `frontend/lm`：Care 经 HTTP 启动时读取最新的 slots、模型包、People 参数和 runtime，不需要在本地再 deploy/build；保留 Care 自己的 adapter。新增重复导出与安装指南。
+- Care 身体模型更新为 `care_body@5` / `care_body_opt@5`，接入如厕需求、夜尿和频繁排便模型；LM adapter 与 People 派生模型一起同步，内嵌回退包也更新到 `@5`。
+- LM Pack 插件分别导出 Model、通用 Sim runtime 与匹配的 Opt 包；修正旧版缓存 deploy API 导致的生成失败，并让页面显示服务器返回的具体错误。
+- 新增 Windows 本地调试入口 `run_care.cmd`，在固定的 `127.0.0.1:8782` 提供 HTTP 服务，重启后保持同一浏览器存档来源。`frontend/index.html` 仍是服务入口，不应删除或直接打开来调试 LM runtime。
 - 记录的列表改成撑到浏览器窗口底部，整页不用再往下滚；窗体下面剩的地方不够五行时按五行算，比如手机上。原来是固定的屏幕六成或 520 像素。
 
 ### English
 
+- Care now loads LM Pack exports directly from `frontend/lm` at HTTP startup: slots, model data, People variants and runtimes need no local redeploy/build. Care's adapter stays in place. Added a repeatable export and installation guide.
+- Updated the Care body model to `care_body@5` / `care_body_opt@5`, adding the bathroom need plus nocturia and frequent-stool model channels. The adapter, People variants and embedded fallback pack are synchronized to `@5`.
+- LM Pack exports Model data, the generic Sim runtime and its matching Opt pack separately. Fixed build failures with an older cached deploy API and made server errors visible in the plugin page.
+- Added `run_care.cmd` for Windows local debugging. It serves HTTP on the stable address `127.0.0.1:8782`, preserving the same browser storage origin across restarts. `frontend/index.html` remains the served entry point; do not delete it or open it directly to debug LM runtime modules.
 - The log list now reaches down to the bottom of the browser window, so the page no longer scrolls for it; when less than five rows fit below the game window, as on a phone, it keeps five rows. It used to be a fixed six tenths of the screen or 520 px.
 
 ## 1.0.0, 2026-12-10

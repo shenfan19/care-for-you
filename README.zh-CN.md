@@ -6,7 +6,7 @@
 
 ## 游玩
 
-[在浏览器游玩](https://careforyou.dev/?lang=zh-CN)。在本地用浏览器打开 `frontend/index.html` 即可运行。
+[在浏览器游玩](https://careforyou.dev/?lang=zh-CN)。Windows 本地调试请双击项目根目录的 `run_care.cmd`，然后打开命令窗口显示的 `http://127.0.0.1:8782/`。运行期间保持命令窗口打开。这个 HTTP 入口会加载 `frontend/lm/` 里的 LM runtime 和导出包；`frontend/index.html` 是服务器使用的游戏入口，不要删除或直接双击调试 LM pack。其他系统可在项目根目录运行 `node tools/serve_local.js`。
 
 ## 文档
 

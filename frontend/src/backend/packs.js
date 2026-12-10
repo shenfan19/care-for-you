@@ -1,5 +1,5 @@
-/* 小包后端：设置里 backend_provider 选 pack 时用。frontend/lm 是游戏与 LM 的接口文件夹，由 LM 参考引擎的 lm_pack 插件按 lm/deploy.yaml 部署：
-   身体小包放在 body 这类 sim 槽里，运行时 lm-sim 在 lm/runtime/sim，打包进 src/data/packs_packed.js 的是小包与 lm/adapter.yaml。
+/* 小包后端：设置里 backend_provider 选 pack 时用。frontend/lm 是游戏与 LM 的接口文件夹，由 LM 参考引擎的 lm_pack 插件导出：
+   HTTP 页面启动时直接读取 lm/slots.json、packs/、adapter.yaml 和 runtime/；本地构建仍可用 packs_packed.js 作为离线数据副本。
    本模块在浏览器里为每个 sim 槽建一个 lm-sim 核心，每个角色是其中一个主体，按 sim 合同第 2 版推进，用的是 LM 模型自己的变量名。
    游戏的状态与照护写进模型，模型的输出写回需求，界面不显示模型里的量。
 
@@ -10,14 +10,58 @@
    写入：另有动作写的输入，例如吃药、热敷、陪着说话；state 与 world 按快照字段每步写入，例如睡着、住院、钟点。小包不收的输入丢掉并记警告。
    读出：输出变量是需求的水平，1 满足，0 见底，直接成为需求指令，这些需求由核心驱动，游戏本体不再自己涨。
 
-   事件、台词、谁向谁求助仍由内置后端管。小包没打包、运行时没载入或网页从本地文件夹打开时，ready 为 false，路由退回内置后端。 */
+   事件、台词、谁向谁求助仍由内置后端管。HTTP 页面读取不到导出包或运行时没载入时，路由退回内置后端。 */
 (function (CY) {
   const HERE = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : null;
   const K = CY.packs = { error: null, cores: {}, sims: null, adapter: null, emitted: {}, warnings: [], CONTRACT: 2 };   /* const-ok 合同版本 */
-  K.boot = async () => { if (!CY.lmSim && HERE) CY.lmSim = await import(new URL('../../lm/runtime/sim/index.js', HERE).href); };
+  const note = w => { if (!K.warnings.includes(w)) K.warnings.push(w); };
+  K.loadFromFolder = async () => {
+    if (!HERE || typeof location === 'undefined' || !/^https?:$/.test(location.protocol)) return false;
+    const lm = new URL('../../lm/', HERE);
+    const slotsResponse = await fetch(new URL('slots.json', lm), { cache: 'no-store' });
+    if (!slotsResponse.ok) return false;
+    const slotData = await slotsResponse.json(), slots = slotData.slots || {};
+    if (!Object.keys(slots).length) return false;
+    const adapterResponse = await fetch(new URL('adapter.yaml', lm), { cache: 'no-store' });
+    if (!adapterResponse.ok) throw new Error(`adapter.yaml: HTTP ${adapterResponse.status}`);
+    const packs = {};
+    for (const id of new Set(Object.values(slots))) {
+      if (typeof id !== 'string' || !/^[A-Za-z0-9_.@-]+$/.test(id)) throw new Error(`invalid LM pack id: ${id}`);
+      const packUrl = new URL(`packs/${encodeURIComponent(id)}/`, lm);
+      const packResponse = await fetch(new URL('pack.json', packUrl), { cache: 'no-store' });
+      if (!packResponse.ok) throw new Error(`${id}/pack.json: HTTP ${packResponse.status}`);
+      const pack = await packResponse.json(), entry = { pack };
+      const files = pack.kind === 'sim' ? { model: 'model.json', people: 'people.json' }
+        : pack.kind === 'opt' ? { opt: 'opt.json' } : null;
+      if (!files) throw new Error(`${id}: unknown pack kind ${pack.kind}`);
+      for (const [key, file] of Object.entries(files)) {
+        const response = await fetch(new URL(file, packUrl), { cache: 'no-store' });
+        if (!response.ok) throw new Error(`${id}/${file}: HTTP ${response.status}`);
+        entry[key] = await response.json();
+      }
+      packs[id] = entry;
+    }
+    CY.lmPacks = { slots, packs, adapter: await adapterResponse.text() };
+    K.sims = null;
+    K.adapter = null;
+    K.cores = {};
+    return true;
+  };
+  K.boot = () => {
+    if (K.bootPromise) return K.bootPromise;
+    K.bootPromise = (async () => {
+      try { await K.loadFromFolder(); }
+      catch (e) {
+        const warning = `读取 frontend/lm 失败，使用页面内嵌包：${e && e.message || e}`;
+        note(warning);
+        if (typeof console !== 'undefined' && console.warn) console.warn(warning);
+      }
+      if (!CY.lmSim && HERE) CY.lmSim = await import(new URL('../../lm/runtime/sim/index.js', HERE).href);
+    })();
+    return K.bootPromise;
+  };
   if (HERE) K.boot().catch(e => { K.error = String(e && e.message || e); });
 
-  const note = w => { if (!K.warnings.includes(w)) K.warnings.push(w); };
   const clamp01 = x => Math.min(1, Math.max(0, x));
   const at = (obj, path) => String(path).split('.').reduce((o, k) => (o === undefined || o === null ? undefined : o[k]), obj);
   const asNumber = x => (typeof x === 'number' ? x : x ? 1 : 0);

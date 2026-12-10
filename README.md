@@ -33,7 +33,9 @@ It is meant to sit in a tab beside your work. Nothing is urgent, nothing is puni
 
 ## Run it
 
-Open `frontend/index.html` in a browser. There is no build step and no server to start. Desktop Chrome or Edge is recommended, because choosing a data folder needs the File System Access API.
+On Windows, run `run_care.cmd` and open the printed `http://127.0.0.1:8782/` address. This starts a local HTTP server so LM runtime modules and exported files in `frontend/lm/` load correctly. Keep the command window open while playing. `frontend/index.html` is the game entry page served by the command; do not delete it or double-click it when debugging LM packs. Desktop Chrome or Edge is recommended, because choosing a data folder needs the File System Access API.
+
+On other systems, run `node tools/serve_local.js` from the project root and open the printed address. The server uses port 8782 by default; set `CARE_PORT` to use a different port.
 
 URL options for trying it out:
 
@@ -49,7 +51,7 @@ Everything is stored on your own device as plain files. No account is needed, an
 
 ## Status
 
-Version 1.0.0. See the [changelog](CHANGELOG.md). Expect rough edges, especially on phone-sized screens. Feedback and bug reports are welcome as [issues](https://github.com/shenfan19/care-for-you/issues).
+Version 1.1.0. See the [changelog](CHANGELOG.md). Expect rough edges, especially on phone-sized screens. Feedback and bug reports are welcome as [issues](https://github.com/shenfan19/care-for-you/issues).
 
 ## Not a health product
 
@@ -63,11 +65,13 @@ The game does not hard-code who speaks or what happens. The front end sends a sn
 
 Mechanics that matter to players and people writing backends are described in `docs`. How the parts fit together and how data flows: [docs/architecture.md](docs/architecture.md). Outings: [docs/outings.md](docs/outings.md). Actions for yourself and for others: [docs/actions.md](docs/actions.md). State bars, work efficiency and money: [docs/state_and_income.md](docs/state_and_income.md). The front door and visitor cards: [docs/visitors.md](docs/visitors.md). The optional account server: [account_server/README_account_server.md](account_server/README_account_server.md). The backend interface: [README_backend_protocol.md](README_backend_protocol.md).
 
+For the repeatable Life Matters model export and install procedure, see [docs/LM_PACK_GUIDE.zh-CN.md](docs/LM_PACK_GUIDE.zh-CN.md).
+
 ### Data-driven by design
 
 The game does not hard-code who speaks or what happens. It sends a snapshot of each character's state to a backend and carries out the instructions that come back. Four ways of driving it:
 
-1. Health simulation. The default since 1.0.0. Hunger, thirst and sleepiness for the whole family, and the needs that diabetes, arthritis and low spirits bring, are moved in the browser by a body model from the Life Matters model library, the main model in `models/games/care`. Its parts act on each other: carbohydrate eaten raises the glucose, high glucose makes thirsty, joint pain spoils sleep, low spirits tire. Anything in the game that makes a need better reaches the model as care. The model, its people and presets, and the runtime that runs it sit in `frontend/lm`, deployed by the lm_pack plugin of the Life Matters Reference Engine; `frontend/lm/deploy.yaml` names what the game asks for and `frontend/lm/adapter.yaml` maps the needs and actions of the game to variables of the model. Coefficients are set for the rhythm of the game; comments are welcome. A page opened from a local folder cannot load the runtime and uses the probability tables instead.
+1. Health simulation. The default since 1.0.0. Hunger, thirst and sleepiness for the whole family, and the needs that conditions bring, are moved in the browser by the Care body model from the Life Matters model library. Its parts act on each other: carbohydrate eaten raises glucose, high glucose makes a person thirstier, joint pain spoils sleep, low spirits tire, and nocturia or frequent stools raise bathroom urgency. Anything in the game that makes a need better reaches the model as care. The model, its People overrides and runtime live in `frontend/lm`; the LM Pack plugin exports them, and `adapter.yaml` maps game needs and actions to model variables. Over HTTP the game reads those files directly at startup. A page opened with `file://` cannot load the runtime and uses the built-in backend instead.
 2. Probability tables. The built-in backend runs in the browser and reads plain YAML rules. It always runs the events, lines and requests for help, and every need the body model does not cover; set the backend to `builtin` in the advanced settings to use it for everything.
 3. Numerical integration. Experimental. Set the backend to `lm` and needs, mood and frailty are integrated by differential-equation models kept in the data folder (`templates/lm`, sources in `frontend/src/data/lm`). Events and lines still come from the tables.
 4. AI connection. Unfinished and off by default. It lets an external AI service rewrite lines. Turning it on sends a small amount of context to the service you choose.

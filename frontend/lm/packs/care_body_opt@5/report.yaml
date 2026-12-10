@@ -1,0 +1,24 @@
+pack_id: care_body_opt@5
+status: draft
+checks:
+- name: decides
+  result: pass
+  detail: 'at 18:30 on lm-opt, chose extra_carbs=-20 among 3 candidates; body unchanged:
+    True'
+sources:
+- path: games/care/care_body
+  sha256: d4458784c7488df40e4b5c0fc35b5142aca2c842875fe7ae50db0e6e48cf5b3a
+- path: games/care/components/day
+  sha256: 826d05a3b1c0e5ecb10e08e8581a08e9d151d003b9dfb2521564c0b27fde6992
+- path: games/care/components/daily_needs
+  sha256: 4b11e19919125a083dd4fdbd7aeb32e51253fb15d648c0ab0d66b8c56b3b6f02
+- path: games/care/components/cond_diabetes
+  sha256: 1a6d8eb866a8ab40822343cf3e54ea0904c2c9e8e67af0e70a04b29217f5ad21
+- path: games/care/components/cond_arthritis
+  sha256: dbb09843e48c0cff71744f27b3d6fc2b68740a7a7687b3679ae1c0f64232e7c7
+- path: games/care/components/cond_depress
+  sha256: 223820892a3892961a8c4acfeae52117b79ec39e71e51aaa89e9aef5175701bd
+- path: games/care/components/cond_toileting
+  sha256: bd5fb8c84c25d66789c590d6da61d24759cd29f2f88303f6a46fc63a5a4f5886
+note: 'draft: made from library files that have not been reviewed; the checks say
+  only that the pack runs as the engine does.'

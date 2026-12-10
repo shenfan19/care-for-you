@@ -1,9 +1,9 @@
-/* 把 frontend/lm 里的 LM 小包打包成浏览器里用的脚本 frontend/src/data/packs_packed.js。
+/* 把 frontend/lm 里的 LM 小包打包成内嵌副本 frontend/src/data/packs_packed.js。
    frontend/lm 是游戏与 LM 的接口文件夹：deploy.yaml 写向 LM 要哪些小包，adapter.yaml 写游戏的名字与模型变量的对照，这两份手写；
    slots.json、packs/ 与 runtime/ 由 LM 参考引擎的 lm_pack 插件部署写入，游戏不手改。
      node tools/build_packs.js            打包
      node tools/build_packs.js --check    只检查：脚本和文件夹对不上，或者槽里的小包缺文件，退出码为 1
-   只打包槽里用到的小包。网页从本地文件夹直接打开时读不了别的文件，所以要打包成脚本；运行时是 ES 模块，由页面经 http 载入。 */
+   HTTP 页面会直接读取 frontend/lm；此脚本为发布内嵌副本和本地文件副本服务。LM runtime 是 ES 模块，页面必须通过 http(s) 打开。 */
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'frontend');
 const dir = path.join(root, 'lm'), out = path.join(root, 'src', 'data', 'packs_packed.js');

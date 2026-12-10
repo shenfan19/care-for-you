@@ -17,6 +17,7 @@ needs:
   sugar: { out: sugar_level, relief: relief_sugar }
   joint: { out: joint_level, relief: relief_joint }
   lowmood: { out: lowmood_level, relief: relief_lowmood }
+  toilet: { out: toilet_level, relief: relief_toilet }
 actions:
   medicine: [{ var: medication_dose, value: 1 }]
   selfmed: [{ var: medication_dose, value: 1 }]
@@ -37,6 +38,8 @@ conditions:
   diabetes: has_diabetes
   arthritis: has_arthritis
   depress: has_depress
+  nocturia: has_nocturia
+  frequent_stool: has_frequent_stool
 rates:
   hunger: speed_hunger
   thirst: speed_thirst

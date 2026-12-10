@@ -1,6 +1,11 @@
 /* Release notes bundled by tools/release.py. */
 globalThis.CY.releaseHistory = [
   {
+    "version": "1.1.0",
+    "date": "2026-12-10",
+    "notes": "### 中文\n\n- Care 通过 HTTP 启动时从 frontend/lm 直接读取最新 LM 包，无需本地 deploy/build。\n- 身体模型升级到 care_body@5，加入如厕、夜尿与频繁排便模拟。\n- LM Pack 导出 Model、通用 Sim runtime 和配套 Opt；新增 Windows run_care.cmd 与重复安装指南。\n\n### English\n\n- Care loads the latest LM exports directly from frontend/lm over HTTP, with no local redeploy/build.\n- The body model is now care_body@5, adding bathroom, nocturia and frequent-stool simulation.\n- LM Pack exports Model data, the generic Sim runtime and matching Opt. Added the Windows run_care.cmd launcher and repeatable install guide.\n"
+  },
+  {
     "version": "0.73.2",
     "date": "2026-11-19",
     "notes": "### \u4e2d\u6587\n\n- \u6e38\u620f\u9876\u680f\u3001\u6d4f\u89c8\u5668\u6807\u7b7e\u9875\u548c\u5206\u4eab\u56fe\u7edf\u4e00\u663e\u793a\u82f1\u6587\u540d Care for You\u3002\n- \u7b80\u4e2d\u3001\u7e41\u4e2d\u3001\u65e5\u6587\u548c\u97e9\u6587\u7684\u300c\u5173\u4e8e\u300d\u4e0e README \u5bfc\u8bfb\u6536\u5f55\u4e2d\u6587\u526f\u540d\u300c\u5b9c\u5ba4\u5b9c\u5bb6\u300d\u3002\n- \u4f5c\u8005\u9875\u4f7f\u7528 The Past Is Yet to Come \u7684\u6b63\u5f0f\u82f1\u6587\u540d\u548c\u6e38\u620f\u5b98\u7f51\u94fe\u63a5\u3002\n\n### English\n\n- Use Care for You as the single title in the game header, browser tab and share cards across all languages.\n- Show \u5b9c\u5ba4\u5b9c\u5bb6 in About and the Simplified Chinese, Traditional Chinese, Japanese and Korean README guides.\n- The author page links to the current website for The Past Is Yet to Come under its full English title.\n"

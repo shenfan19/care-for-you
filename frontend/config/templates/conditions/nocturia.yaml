@@ -1,4 +1,4 @@
-version: 5
+version: 6
 id: nocturia
 label: 夜尿多
 night_help: true        # 夜里想上厕所要人帮，声音不大

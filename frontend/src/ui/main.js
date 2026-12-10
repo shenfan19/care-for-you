@@ -7,6 +7,9 @@
   async function run() {
     $('gate').style.display = 'none';
     $('app').style.display = 'block';
+    /* Resolve direct frontend/lm exports before the first tick. */
+    if (CY.packs && CY.packs.boot) { try { await CY.packs.boot(); } catch (_) {} }
+    if (CY.opt && CY.opt.boot) { try { await CY.opt.boot(); } catch (_) {} }
     await G.load();
     const q = new URLSearchParams(location.search);
     if (q.get('freq')) G.cfg.interrupt.frequency = q.get('freq');

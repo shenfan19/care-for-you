@@ -161,13 +161,15 @@ Where each kind of number lives:
 
 ## 6. The lm folder: packs from Life Matters
 
-`frontend/lm` is the one folder through which the game meets Life Matters. Two files in it are written for the game: `deploy.yaml`, which names the files of the model library the game needs, and `adapter.yaml`, which maps needs, actions and fields of the snapshot to variables of the model. The rest is written by `python plugins/lm_pack/lm_pack.py deploy <path to frontend/lm>` in the Life Matters Reference Engine and is not edited by hand.
+`frontend/lm` is the one folder through which the game meets Life Matters. `deploy.yaml` names the model library files; `adapter.yaml` maps needs, actions and snapshot fields to model variables. LM Pack exports the packs and runtimes into this folder. Extract its ZIPs into `frontend/` so the archive's `lm/` merges into `frontend/lm/`, preserving the game's adapter.
 
 | Path | Content |
 |---|---|
-| `slots.json` | The pack of every slot: `body`, the health simulation, and `diet`, a decider for the choice of dinner |
-| `packs/care_body@2/` | The main model `models/games/care/care_body` of the library with its imports merged (`model.json`), the presets and person files compiled in (`people.json`), the inputs and outputs (`pack.json`), and the checks it passed |
-| `packs/care_body_opt@2/` | The decider made from the optimization block of the same model |
-| `runtime/sim`, `runtime/opt` | lm-sim and lm-opt, the code that runs the packs, copied with a stamp |
+| `slots.json` | The pack assigned to each slot: `body` for the health simulation and `diet` for dinner advice |
+| `packs/<sim pack>/` | Flattened model (`model.json`), selected People (`people.json`), I/O and checks (`pack.json`) |
+| `packs/<opt pack>/` | The decider made from the optimization block of the same model |
+| `runtime/sim`, `runtime/opt` | lm-sim and lm-opt, the code that runs the packs |
 
-`tools/build_packs.js` packs the packs and `adapter.yaml` into `src/data/packs_packed.js`, so they ship with a release; `tools/predeploy.js` checks the copy. The body runs on the same time the game gives the needs: game minutes times the pace, and times the boost of the test frequency.
+When served over HTTP, Care reads the exported `frontend/lm/` files directly at startup; drop in the ZIP contents and refresh, with no build command. `tools/build_packs.js` also updates `src/data/packs_packed.js` for release checks and embedded fallback. LM runtime modules require HTTP(S), so opening `index.html` as `file://` will use the built-in backend. The body runs on the same time the game gives the needs: game minutes times the pace, and times the boost of the test frequency.
+
+See the step-by-step [LM Pack export and install guide](LM_PACK_GUIDE.zh-CN.md) for local setup, repeat exports and the current installed pack versions.
