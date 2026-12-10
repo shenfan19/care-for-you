@@ -212,4 +212,4 @@ CY.i18n.register("ja", {"share.stats_note": "現在のゲームのセーブデ�
 
 CY.i18n.register("ja", {"lbl.play.lead_auto":"操作キャラクターの自動行動","ini.play.lead_auto":"オンの場合、操作していない間は自分の世話をし、家族を手伝います。オフの場合、仕事ができる大人は勤務時間中に机に戻り、それ以外はその場で待機します。家族からの世話は引き続き受けられます。"});
 
-CY.i18n.register("ja", {"care.queue":"お世話の予定","care.remove":"{action}を取り消す · 残り{time}","nav.travel_queue":"{place}へ移動 · {time}","about.how":"人物をクリックして必要なお世話を確認し、行動をクリックして予定に追加します。予定の行動はクリックで取り消せます。"});
+CY.i18n.register("ja", {"care.queue":"お世話の予定","care.remove":"{action}を取り消す · 残り{time}","nav.travel_queue":"{place}へ移動 · {time}","about.how":"人物をクリックして必要なお世話を確認し、行動をクリックして予定に追加します。予定の行動はクリックで取り消せます。","cond.frequent_stool":"頻繁な便意","act.stool_lead":"トイレに付き添う","act.stool_selftoilet":"一人でトイレに行く","selfact.stool_selftoilet":"一人でトイレに行く"});

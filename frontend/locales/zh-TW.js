@@ -588,4 +588,4 @@ CY.i18n.register("zh-TW", {"share.stats_note": "僅為目前遊戲存檔的統�
 
 CY.i18n.register("zh-TW", {"lbl.play.lead_auto":"主控角色自動行動","ini.play.lead_auto":"開啟時，閒置的主控角色會自理並照顧家人。關閉後，能辦公的成年人在工作時段回書桌，其餘情況原地待命，仍可接受照顧。"});
 
-CY.i18n.register("zh-TW", {"care.queue":"照護佇列","care.remove":"移除{action} · 還需{time}","nav.travel_queue":"前往{place} · {time}","about.how":"點角色查看需求，點動作加入佇列，再點佇列中的動作即可移除。點右上角的時鐘可切換速度。"});
+CY.i18n.register("zh-TW", {"care.queue":"照護佇列","care.remove":"移除{action} · 還需{time}","nav.travel_queue":"前往{place} · {time}","about.how":"點角色查看需求，點動作加入佇列，再點佇列中的動作即可移除。點右上角的時鐘可切換速度。","cond.frequent_stool":"便意頻繁","act.stool_lead":"陪著去廁所","act.stool_selftoilet":"自己去廁所","selfact.stool_selftoilet":"自己去廁所"});

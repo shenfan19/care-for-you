@@ -173,7 +173,7 @@ const store_write_cfg = () => CY.store.write('settings.ini', CY.ini.stringify(G.
     check('去医院，主角位置变了', W.travel('hospital') && W.player().place === 'hospital');
     check('长按去医院的时间不是线性的', W.travelHold('home', 'hospital') <= 8 && W.travelHold('home', 'hospital') >= 3);
     G.clearFlag(G.get(gp), 'hospital');
-    W.holding = false; W.tick();
+    G.careQueue().length = 0; W.tick();
     check('医院里没有人了，主角回家', W.player().place === 'home');
     G.cfg.time.mode = 'fast';
     /* 动作停下几秒，勾了自动回岗位就回去 */
@@ -1423,7 +1423,7 @@ const store_write_cfg = () => CY.store.write('settings.ini', CY.ini.stringify(G.
     const lead = G.get(lid);
     if (lead) {
       for (const x of G.people) x.person.active = x.id === lid;
-      G.setProtagonist(lead.id); W.enforce = true; W.holding = false; W.player().act = null;
+      G.setProtagonist(lead.id); W.enforce = true; G.careQueue().length = 0; W.player().act = null;
       for (const k in lead.state.needs) G.setNeed(lead, k, 0.1);
       G.setNeed(lead, 'hunger', 0.95);
       G.setClock(14 * 60); W.moveTo('home', 'living');   /* 下午两点，在客厅：夜里在卧室闲着会躺下睡，那就不是自己动手的场合 */
@@ -1477,10 +1477,10 @@ const store_write_cfg = () => CY.store.write('settings.ini', CY.ini.stringify(G.
       idle(); planCare();
       W.tick();
       check('闲置主角接到宝宝的请求并留在宝宝旁边', G.agentState.inbox.some(e => e.to === lead.id && e.from === baby.id) && W.player().room === W.locationOf(baby).room);
-      W.holding = true;
+      G.careQueue().push({ pid: lead.id, action: 'water', duration: 3, elapsed: 1, started: true });
       G.agentTick(20);
-      check('开始长按后取消主角已接到的照护', G.need(baby, 'hunger') === 0.95 && !G.agentState.inbox.some(e => e.to === lead.id));
-      W.holding = false;
+      check('开始执行手动队列后取消主角已接到的自动照护', G.need(baby, 'hunger') === 0.95 && !G.agentState.inbox.some(e => e.to === lead.id));
+      G.careQueue().length = 0;
       idle(); planCare(); G.agentTick(20);
       check('闲置主角能完成照护', G.need(baby, 'hunger') < 0.95);
 
@@ -1502,9 +1502,9 @@ const store_write_cfg = () => CY.store.write('settings.ini', CY.ini.stringify(G.
       D.state.duty = {}; D.state.hands = {};
       const plan = D.plan(D.snapshot(), C);
       check('看护调度也会把任务派给闲置主角', plan.tasks.some(task => task.cg === lead.id && task.target === baby.id));
-      W.holding = true; D.apply(plan, C);
+      G.careQueue().push({ pid: lead.id, action: 'water', duration: 3, elapsed: 1, started: true }); D.apply(plan, C);
       check('接手后不执行上一轮派给主角的照护', G.need(baby, 'hunger') === 0.95);
-      W.holding = false;
+      G.careQueue().length = 0;
       G.cfg.play.lead_auto = 'false'; D.apply(plan, C);
       check('关闭后看护调度不会派主角或执行已派任务', G.need(baby, 'hunger') === 0.95 && !D.plan(D.snapshot(), C).tasks.some(task => task.cg === lead.id));
       G.cfg.play.lead_auto = 'true'; D.apply(plan, C);
@@ -1512,7 +1512,7 @@ const store_write_cfg = () => CY.store.write('settings.ini', CY.ini.stringify(G.
     } finally {
       Math.random = rnd;
       if (setting === undefined) delete G.cfg.play.lead_auto; else G.cfg.play.lead_auto = setting;
-      W.holding = false;
+      G.careQueue().length = 0;
       W.enforce = false;
     }
   }

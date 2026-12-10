@@ -341,4 +341,4 @@ CY.i18n.register("zh-CN", {"au.contrib": "贡献", "au.contrib_p1": "游戏里�
 
 CY.i18n.register("zh-CN", {"author.past": "我还做了时间旅行经营游戏 {past}。"});
 
-CY.i18n.register("zh-CN", {"care.queue":"照护队列","care.remove":"移除{action} · 还需{time}","nav.travel_queue":"前往{place} · {time}","about.how":"点角色查看需求，点动作加入队列，再点队列里的动作即可移除。点击右上角的时钟可以切换速度。"});
+CY.i18n.register("zh-CN", {"care.queue":"照护队列","care.remove":"移除{action} · 还需{time}","nav.travel_queue":"前往{place} · {time}","about.how":"点角色查看需求，点动作加入队列，再点队列里的动作即可移除。点击右上角的时钟可以切换速度。","cond.frequent_stool":"便意频繁","act.stool_lead":"陪着去厕所","act.stool_selftoilet":"自己去厕所","selfact.stool_selftoilet":"自己去厕所"});

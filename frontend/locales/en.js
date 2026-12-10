@@ -461,4 +461,4 @@ CY.i18n.register("en", {"au.contrib": "Contribution", "au.contrib_p1": "The char
 
 CY.i18n.register("en", {"author.past": "I also made {past}, a time-travel management game."});
 
-CY.i18n.register("en", {"care.queue":"Care queue","care.remove":"Remove {action} · {time} left","nav.travel_queue":"Go to {place} · {time}","about.how":"Click a person to see their needs and click an action to add it to the queue. Click a queued action to remove it. Use the clock in the top right to change speed."});
+CY.i18n.register("en", {"care.queue":"Care queue","care.remove":"Remove {action} · {time} left","nav.travel_queue":"Go to {place} · {time}","about.how":"Click a person to see their needs and click an action to add it to the queue. Click a queued action to remove it. Use the clock in the top right to change speed.","cond.frequent_stool":"Frequent bowel urges","act.stool_lead":"Help to the toilet","act.stool_selftoilet":"Use the toilet alone","selfact.stool_selftoilet":"Use the toilet alone"});

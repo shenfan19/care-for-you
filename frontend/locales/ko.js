@@ -212,4 +212,4 @@ CY.i18n.register("ko", {"share.stats_note": "현재 게임 저장 데이터만�
 
 CY.i18n.register("ko", {"lbl.play.lead_auto":"조작 캐릭터의 자동 행동","ini.play.lead_auto":"켜면 조작하지 않을 때 캐릭터가 스스로를 돌보고 가족을 돕습니다. 끄면 일하는 성인은 근무 시간에 책상으로 돌아가고, 그 외에는 제자리에서 대기합니다. 가족의 돌봄은 계속 받을 수 있습니다."});
 
-CY.i18n.register("ko", {"care.queue":"돌봄 대기열","care.remove":"{action} 삭제 · {time} 남음","nav.travel_queue":"{place}(으)로 이동 · {time}","about.how":"인물을 눌러 필요한 돌봄을 확인하고 행동을 눌러 대기열에 추가하세요. 대기 중인 행동을 누르면 삭제됩니다."});
+CY.i18n.register("ko", {"care.queue":"돌봄 대기열","care.remove":"{action} 삭제 · {time} 남음","nav.travel_queue":"{place}(으)로 이동 · {time}","about.how":"인물을 눌러 필요한 돌봄을 확인하고 행동을 눌러 대기열에 추가하세요. 대기 중인 행동을 누르면 삭제됩니다.","cond.frequent_stool":"잦은 변의","act.stool_lead":"화장실에 같이 가기","act.stool_selftoilet":"혼자 화장실에 가기","selfact.stool_selftoilet":"혼자 화장실에 가기"});
