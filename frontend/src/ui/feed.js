@@ -20,9 +20,18 @@
   /* 记录面板一直展开：logOpen 恒为真，留着给别的模块读 */
   U.logOpen = true;
   const applyOpen = () => { const w = $('logwin'); if (w) w.classList.add('open', 'below'); };
-  /* 列表的高度上限写在样式里（手机竖屏是屏幕高度的六成，宽屏最高 520 像素），超出的在框里滚动；重画时保持滚到的位置 */
+  /* 列表撑到浏览器窗口底部：高度是窗口底边减去列表顶端在页面里的位置，再留出面板下边的空白，所以页面不用再往下滚；
+     窗体下面剩的地方不够 ROWS_MIN 行时按 ROWS_MIN 行算，比如手机上游戏窗体几乎占满一屏。超出的在框里滚动，重画时保持滚到的位置 */
+  const ROWS_MIN = 5;
   let keepScroll = 0;
-  U.sizeLog = () => { const sc = $('logwin') && $('logwin').querySelector('.logscroll'); if (sc) { sc.style.maxHeight = ''; sc.scrollTop = keepScroll; sc.onscroll = () => { keepScroll = sc.scrollTop; }; } };
+  U.sizeLog = () => {
+    const w = $('logwin'), sc = w && w.querySelector('.logscroll'); if (!sc) return;
+    const rows = [...sc.querySelectorAll('.tl')].slice(0, 8).map(r => r.offsetHeight).filter(h => h > 0), rowH = rows.length ? Math.min(...rows) : 22;   /* 单行的高度，折成两行的不算 */
+    const below = w.getBoundingClientRect().bottom - sc.getBoundingClientRect().bottom;   /* 列表下面到面板底边的空白 */
+    const top = sc.getBoundingClientRect().top + window.scrollY;
+    sc.style.maxHeight = Math.max(ROWS_MIN * rowH, Math.floor(window.innerHeight - top - Math.max(0, below) - 12)) + 'px';
+    sc.scrollTop = keepScroll; sc.onscroll = () => { keepScroll = sc.scrollTop; };
+  };
   U.setLogOpen = () => { applyOpen(); U.renderFeed(true); };
   U.logGo = (tab, who) => { if (who !== undefined) { view.who = who; view.more = FIRST; } if (tab) view.tab = tab; U.setLogOpen(true); const w = $('logwin'); if (w && w.scrollIntoView) w.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const SERIES_COLORS = ['#c8794a', '#4f9bb3', '#7aa05a', '#b36ab0', '#d1a23b', '#6f7fc4', '#c4566b', '#4aa08a', '#8a7a66', '#e0864f'];

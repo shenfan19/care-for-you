@@ -579,7 +579,7 @@ body.embed main { padding-bottom: 0; } body.embed #roomBar:empty { display: none
 /* 标题旁的一句话换句时淡出淡入 */
 header .tagline, #tagline { transition: opacity .6s; }
 
-/* 记录在游戏窗体下面：一直展开，新的在上，往下排；列表高度有上限，手机竖屏是屏幕高度的六成，宽屏最高 520 像素，超出的在框里滚动 */
+/* 记录在游戏窗体下面：一直展开，新的在上，往下排；列表高度由 U.sizeLog 算到浏览器窗口底部，至少五行，超出的在框里滚动；这里的上限只在脚本算好之前用 */
 #logSlot { margin-top: 10px; }
 #logSlot .logwin.below, #logSlot .logwin.below.open { position: static; z-index: auto; max-height: none; display: block; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding-bottom: 0; }
 #logSlot .logwin.below .logbar { display: none; }

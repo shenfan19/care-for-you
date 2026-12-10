@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### 中文
+
+- 记录的列表改成撑到浏览器窗口底部，整页不用再往下滚；窗体下面剩的地方不够五行时按五行算，比如手机上。原来是固定的屏幕六成或 520 像素。
+
+### English
+
+- The log list now reaches down to the bottom of the browser window, so the page no longer scrolls for it; when less than five rows fit below the game window, as on a phone, it keeps five rows. It used to be a fixed six tenths of the screen or 520 px.
+
 ## 1.0.0, 2026-12-10
 
 ### 中文
