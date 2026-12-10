@@ -66,8 +66,6 @@ body.pip { margin:0; } body.pip .room { border:none; border-radius:0; min-height
 .bubble:not(.chip)::after { content:''; position:absolute; left:calc(50% - var(--dx, 0px)); bottom:-6px; width:10px; height:10px; background:var(--card); border-right:1px solid var(--line); border-bottom:1px solid var(--line); transform:translateX(-50%) rotate(45deg); }
 .bubble.chip { width:auto; padding:3px 9px; cursor:pointer; font-size:14px; }
 .bubble .cd { height:2px; background:var(--accent); margin-top:6px; border-radius:1px; }
-#hold { position:fixed; width:64px; height:64px; margin:-32px 0 0 -32px; pointer-events:none; z-index:50; display:none; }
-#hold circle { fill:none; stroke-width:5; } #hold .bg { stroke:var(--line); } #hold .fg { stroke:var(--accent); stroke-linecap:round; transform:rotate(-90deg); transform-origin:32px 32px; }
 
 /* 弹窗 */
 .modal { position:fixed; inset:0; background:#0007; display:none; place-items:center; z-index:60; padding:12px; overflow:auto; }
@@ -200,7 +198,7 @@ button.danger { color:#b3261e; }
 .room.iso .cx .nm { font-size:clamp(9px, 1.35cqw, 12px); padding:0 2px; white-space:nowrap; }
 .room.iso .cx .badges { top:-8px; } .room.iso .cx .badges span { width:18px; height:18px; font-size:11px; }
 .room.iso .cx.player { pointer-events:none; } .room.iso .cx.player .nm { color:var(--mute); }
-.room:not(.iso) .placenav .here, .room:not(.iso) .roster { display:none; }
+.room:not(.iso) .placenav .here { display:none; }
 .room:not(.iso) { padding-top:176px; }
 .placenav { position:absolute; left:10px; top:8px; z-index:20; display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:13px; }
 .placenav button { padding:2px 9px; background:var(--card); }
@@ -210,7 +208,7 @@ button.danger { color:#b3261e; }
 .navarrow.l { left:4px; } .navarrow.r { right:4px; }
 @media (max-width:520px) { .navarrow { width:34px; height:80px; font-size:28px; } }
 .placenav .here { color:var(--mute); margin-left:6px; background:var(--card); border-radius:8px; padding:1px 8px; }
-.placenav .travel { position:relative; overflow:hidden; background:linear-gradient(90deg, var(--accent) calc(var(--k, 0) * 100%), var(--card) calc(var(--k, 0) * 100%)); }
+.placenav .travel { background:var(--card); }
 .roster { position:absolute; left:8px; bottom:8px; z-index:30; display:flex; flex-wrap:wrap; gap:5px; max-width:46%; max-height:38%; overflow-y:auto; overflow-x:hidden; padding:5px 5px 2px 5px; }   /* 呼叫时的提示用外圈光晕，不放大，所以不会被裁掉 */
 .rcard { position:relative; width:52px; background:var(--card); border:1px solid var(--line); border-radius:9px; padding:2px 3px 3px; text-align:center; cursor:pointer; font-size:10px; line-height:1.25; opacity:.96; }
 .rcard:hover { border-color:var(--accent); } .rcard.sel { border-color:var(--accent); } .rcard.calling { animation:pulseRing 1.4s infinite; border-color:var(--accent); }
@@ -554,7 +552,7 @@ body.embed main { padding-bottom: 0; } body.embed #roomBar:empty { display: none
   .room.iso { aspect-ratio: auto; height: calc((100vw - 40px) * .65 + 190px); margin-bottom: 0; overflow: hidden; }
   .room.iso .scenewrap, .room.iso .stagewrap { inset: auto; left: 0; right: 0; top: 100px; height: 65cqw; }
   .room .cornerbox { top: 34px; bottom: auto; left: 8px; right: 8px; justify-content: flex-end; }
-  .roster { left: 8px; right: 8px; top: auto; bottom: 8px; }
+  .roster { left: 8px; right: auto; top: auto; bottom: 8px; }
   .logwin { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; border-radius: 14px 14px 0 0; border: 1px solid var(--line); border-bottom: none; box-shadow: 0 -4px 16px #0002; background: var(--card); padding-bottom: env(safe-area-inset-bottom); }
   .logbar { padding: 10px 12px; }
   main { padding-bottom: 84px; }
@@ -585,3 +583,27 @@ header .tagline, #tagline { transition: opacity .6s; }
 #logSlot .logwin.below .logbar { display: none; }
 #logSlot .logwin.below .logbody { display: block; max-height: none; overflow: visible; padding: 8px 12px 10px; }
 #logSlot .logwin.below .logscroll { max-height: min(60vh, 520px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding-right: 4px; }
+
+/* Care queue shares the bottom edge with the roster. */
+.care-queue {
+  position:absolute; right:8px; bottom:8px; z-index:31; direction:rtl;
+  display:grid; grid-auto-flow:column; grid-auto-columns:32px;
+  grid-template-rows:repeat(var(--rows, 1), 32px); align-content:end;
+  width:max-content; max-width:calc(50% - 8px); gap:4px; padding:3px;
+  overflow-x:auto; overscroll-behavior-x:contain;
+}
+.care-queue:empty { display:none; }
+.care-queue button, .care-return {
+  width:32px; height:32px; padding:0; display:grid; place-items:center;
+  border:1px solid var(--line); border-radius:8px; background:var(--card);
+  font-size:17px; line-height:1; direction:ltr;
+}
+.care-queue button.forecast { filter:grayscale(1); opacity:.8; }
+.care-queue button.running {
+  border-color:var(--accent);
+  background:linear-gradient(to right, color-mix(in srgb, var(--accent) 30%, var(--card)) var(--progress), var(--card) var(--progress));
+}
+.care-return { position:fixed; z-index:90; pointer-events:none; }
+.room .roster { max-width:46%; }
+.roster-needs { display:flex; flex-wrap:wrap; justify-content:center; gap:1px; }
+.roster-needs button { padding:0 1px; font-size:12px; border:0; background:none; }

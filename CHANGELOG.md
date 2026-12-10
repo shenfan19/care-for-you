@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0, 2026-12-10
+
+### 中文
+
+- 状态曲线改为每游戏整点采样，横轴刻度至少间隔六小时。普通需求请求按周期触发，避免在同一轮饥饿或口渴中重复弹出。LM 身体模型按游戏时钟推进，测试档的提醒频率和游戏倍速不会放大每小时的饥渴增长。
+- 点角色动作即可排队。动作按游戏分钟执行，LM 模型按时间线性计算恢复。取消正在执行的动作会保留已生效的部分。
+- 左下头像显示可处理的需求，右下显示最多三行的动作队列。灰色动作可提前预约，并会随需求变化着色。
+- 加速模式按经过的游戏小时累积工资、退休金和外出收入。
+
+### English
+
+- Sample status at each in-game hour and space chart ticks at least six hours apart. Ordinary need requests rearm after recovery. The LM body follows elapsed game time even when using the faster test notifications.
+- Click an action to queue it. The LM model applies relief linearly over game time. Cancelling an active action preserves the relief already applied.
+- Requests align with portraits at the bottom left. The queue stacks up to three rows at the bottom right and highlights planned tasks as needs become urgent.
+- Wages, pensions and outing income accrue by elapsed game time at every speed.
+
 ## 1.1.0, 2026-12-10
 
 ### 中文

@@ -317,16 +317,15 @@
     if (!G.world.player) { const a = W.playerAnchor(W.WORK.place, W.workRoom()); G.world.player = { place: 'home', room: W.workRoom(), gx: a.gx, gy: a.gy }; }
     return G.world.player;
   };
-  W.holding = false;      /* 正在长按 */
   W.IDLE_MS = 4000;       /* 动作停下后，原地停几秒再自动回去 */
   W.lastActive = Date.now();
   /* 坐在电脑前：家里的书房和办公室的工位，椅子在桌子前面，人朝着桌子，也就是背对着我们 */
   W.atWork = () => {
     const pl = W.player();
     const atSeat = (pl.place === 'home' && pl.room === 'study') || (pl.place === 'office' && pl.room === 'desk');
-    return !W.holding && atSeat && (G.leadAutoEnabled() || canWorkNow(G.protagonist()));
+    return !G.careBusy() && atSeat && (G.leadAutoEnabled() || canWorkNow(G.protagonist()));
   };
-  W.atDesk = () => { const pl = W.player(); return pl.place === 'home' && pl.room === 'study' && !W.holding; };
+  W.atDesk = () => { const pl = W.player(); return pl.place === 'home' && pl.room === 'study' && !G.careBusy(); };
   W.where = () => ({ place: W.player().place, room: W.player().room });
   W.setPlayer = (to, manual = true) => {
     Object.assign(W.player(), { place: to.place, room: to.room, gx: to.gx, gy: to.gy, act: null, bed: false });
@@ -352,15 +351,15 @@
     }
     if (!G.leadAutoEnabled()) return false;  /* 手动睡觉和接受照顾产生的小睡仍然有效 */
     const pl = W.player(), hr = G.dayMinutes() / 60;
-    return (hr >= 22 || hr < 7) && pl.place === 'home' && pl.room === (W.bedOf(lead) || { room: W.ownRoom(lead) }).room && !W.holding && Date.now() - W.lastActive > W.IDLE_MS;
+    return (hr >= 22 || hr < 7) && pl.place === 'home' && pl.room === (W.bedOf(lead) || { room: W.ownRoom(lead) }).room && !G.careBusy() && Date.now() - W.lastActive > W.IDLE_MS;
   };
   /* 睡着时站在自己的床位上 */
   W.toBed = () => { const lead = G.protagonist(), b = lead && W.bedOf(lead); if (!b) return; const pl = W.player(), pt = W.slotPoint('home', b.room, 'sleep', b.i); Object.assign(pl, { place: 'home', room: b.room, gx: pt.gx, gy: pt.gy, bed: true }); };
-  W.doAt = a => {
+  W.doAt = (a, duration) => {
     const lead = G.protagonist(), pl = W.player(); if (!lead) return;
     const room = a.pose === 'sleep' ? ((W.bedOf(lead) || {}).room || a.at) : a.at;
     W.moveTo('home', room);
-    pl.act = { pose: a.pose || 'stand', until: G.world.game_minutes + (a.min || 5), rested: a.pose === 'sleep' };
+    pl.act = { pose: a.pose || 'stand', until: G.world.game_minutes + (duration ?? (a.min || 5)), rested: duration === undefined && a.pose === 'sleep' };
     if (a.pose === 'sleep') W.toBed();
   };
   W.moveTo = (place, room, manual = true) => { const a = W.playerAnchor(place, room); W.setPlayer({ place, room, gx: a.gx, gy: a.gy }, manual); };
@@ -397,7 +396,7 @@
   W.tick = () => {
     if (!W.enforce) return;
     const pl = W.player();
-    if (W.holding) { W.lastActive = Date.now(); return; }
+    if (G.careBusy()) { W.lastActive = Date.now(); return; }
     if (G.world.trip) return;   /* 主角在买菜的路上，到时间由 G.tripTick 送回家 */
     if (pl.place !== W.WORK.place && !W.othersPlaces().includes(pl.place) && G.activePeople().length) { W.escort = false; W.moveTo(W.WORK.place, W.workRoom()); return; }
     if (W.escort && pl.place !== W.WORK.place) return;   /* 陪着出门的人还在外面，主角不先回去 */

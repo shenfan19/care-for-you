@@ -35,7 +35,7 @@ This zip is a plain copy of the game's data folder. Open any file in a text edit
 - manifest.json: app version, schema (data structure version), file list with sizes.
 - world/<world id>/world.yaml, calendar.yaml: the shared world (money, clock, focus, owned things) and the day-by-day calendar. Each world has its own folder; today there is one, home.
 - people/<id>/person.yaml, state.yaml, story.yaml, sayings.yaml: one folder per character.
-- people/<id>/curves.csv: mood, frailty and every need, one row per 15 game minutes, last 600 rows.
+- people/<id>/curves.csv: mood, frailty and every need, one row per game hour, last 600 rows.
 - world/<world id>/curves_world.csv: money, focus, efficiency and family bonus on the same clock.
 - people/<id>/journal/YYYY-MM.yaml: what happened, by real month.
 - custom/: things you added yourself, such as imported disease packs and your own visitor cards. The game's own rules are part of the program, not of the save.

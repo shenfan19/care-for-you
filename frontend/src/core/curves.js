@@ -1,5 +1,5 @@
 /* 曲线记录：每个角色的心情，虚弱度和各项需求，加上全家的钱，专注，效率，每隔 G.HIST.step 个游戏分钟记一行，
-   存成明文 CSV，随存档一起导出导入。只留最近 G.HIST.keep 行（默认 600 行，约六个游戏日），再往前的不存：
+   存成明文 CSV，随存档一起导出导入。只留最近 G.HIST.keep 行（默认 600 行，约 25 个游戏日），再往前的不存：
    够核对仿真曲线和收入节奏，又不会越存越大。列是按当时有哪些需求现写的，以后新增需求只会多出列，旧文件照样能读。 */
 (function (CY) {
   const G = CY.game, store = CY.store;
@@ -14,6 +14,24 @@
     G.wcurve.push({ t: gm, money: G.world.money, focus: G.focus ? G.focus() : 1, eff: G.efficiency(), bonus: G.householdBonus() });
     if (G.wcurve.length > G.HIST.keep) G.wcurve.shift();
     G._curveRev++;
+  };
+
+  /* 旧 CSV 的十五分钟样本只在有相邻数据时插值到整点，原始 CSV 仍可导出。 */
+  G.hourlyCurve = pid => {
+    const result = [], rows = G.hist[pid] || [];
+    const shift = G.world.clock_shift ?? G.E('clock').default_shift, step = G.HIST.step;
+    rows.forEach((row, i) => {
+      const offset = ((row.t + shift) % step + step) % step;
+      if (offset === 0) { result.push(row); return; }
+      const prev = rows[i - 1], hour = row.t - offset;
+      if (!prev || prev.t >= hour || row.t - prev.t > step) return;
+      const weight = (hour - prev.t) / (row.t - prev.t);
+      const mix = (a, b) => a + (b - a) * weight;
+      const needs = {};
+      for (const key in row.needs) if (key in prev.needs) needs[key] = mix(prev.needs[key], row.needs[key]);
+      result.push({ t: hour, mood: mix(prev.mood, row.mood), frailty: mix(prev.frailty, row.frailty), needs });
+    });
+    return result;
   };
 
   G.curvesCsv = pid => {

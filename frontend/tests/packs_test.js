@@ -22,8 +22,8 @@ Math.random = ctx.Math.random;
   const lead = G.people.find(p => p.person.name === '妈妈'); G.setProtagonist(lead.id);
   G.cfg.time.speed = '1'; G.cfg.time.daynight = 'system'; G.DAY.enabled = false; G.lastTick = fake;
 
-  const L = CY.lmPacks, body = 'care_body@2';
-  check('小包已打包，body 槽是身体小包，diet 槽是它的决策包', L && L.slots.body === body && L.slots.diet === 'care_body_opt@2');
+  const L = CY.lmPacks, body = 'care_body@5';
+  check('小包已打包，body 槽是身体小包，diet 槽是它的决策包', L && L.slots.body === body && L.slots.diet === 'care_body_opt@5');
   check('小包是 sim 合同 2，输入输出用模型的变量名', L.packs[body].pack.versions.contract === 2 && 'relief_hunger' in L.packs[body].pack.inputs && 'hunger_level' in L.packs[body].pack.outputs);
   check('小包后端就绪', CY.packs.ready(), CY.packs.error || '');
   const gp = G.people.find(p => p.person.name === '爷爷'), mom = G.people.find(p => p.person.name === '妈妈'), baby = G.people.find(p => p.person.name === '宝宝');

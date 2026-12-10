@@ -372,7 +372,7 @@ const store_write_cfg = () => CY.store.write('settings.ini', CY.ini.stringify(G.
     { const keep = G.cfg.time; G.cfg.time = {}; check('没设过时间模式的新档默认标准', G.timeModeSetting() === 'standard' && G.speed() === 60); G.cfg.time = keep; }
     G.cfg.time.mode = 'fast'; for (const v of [2, 4, 6]) { G.cfg.time.fast_speed = String(v); check('加速模式 ' + v + ' 倍', G.speed() === 60 * v && G.isFast()); }
     G.cfg.time.fast_speed = '77'; check('加速倍数写错按 2', G.speed() === 120);
-    G.cfg.time.fast_speed = '4'; check('加速 4 倍时一个游戏小时折成 1/4 个计价小时，每现实秒赚得和标准一样', Math.abs(G.econHours(60) - 1 / 4) < 1e-12);
+    G.cfg.time.fast_speed = '4'; check('加速 4 倍时，一个游戏小时仍算一个计价小时', Math.abs(G.econHours(60) - 1) < 1e-12);
     G.cfg.time.mode = 'standard'; check('标准模式一个游戏小时就是一个计价小时', Math.abs(G.econHours(60) - 1) < 1e-12);
     check('新档从早上八点开始，不再对齐系统时钟', G.startMinute() === 480 && G.alignClock === undefined);
     G.cfg.time.mode = m0; if (f0 === undefined) delete G.cfg.time.fast_speed; else G.cfg.time.fast_speed = f0;
@@ -386,7 +386,7 @@ const store_write_cfg = () => CY.store.write('settings.ini', CY.ini.stringify(G.
     check('没有离线追算，也没有跳过夜里的函数', G.catchUp === undefined && G.skipToAfternoon === undefined);
     G.dayEndHooks.length = 0; G.dayStartHooks.pop();
   }
-  check('状态历史：每十五游戏分钟给每个人记一点，只在内存里，普通玩家看不到曲线', (() => { G.hist = {}; G._histB = undefined; const p0 = G.activePeople()[0]; G.advance(60, false); const h = G.hist[p0.id]; return !!h && h.length >= 1 && 'mood' in h[0] && 'needs' in h[0] && G.DEVTOOLS === false; })());
+  check('状态历史：每个游戏整点给每个人记一点，普通玩家看不到曲线', (() => { G.hist = {}; G._histB = undefined; const p0 = G.activePeople()[0]; G.advance(60, false); const h = G.hist[p0.id]; return !!h && h.length === 1 && (h[0].t + G.world.clock_shift) % 60 === 0 && 'mood' in h[0] && 'needs' in h[0] && G.DEVTOOLS === false; })());
   check('没有离线推进，也没有暂停', G.catchUp === undefined && G.isPaused() === false);
   G.DAY.enabled = false;   /* 其余测试按连续时间写，不走日终跳过 */
   check('倍速写坏了按 1，旧设置 real 也按 1', (G.cfg.time.speed = 'abc', G.speed() === 1) && (G.cfg.time.speed = 'real', G.speed() === 1 && G.daySource() === 'game'));
@@ -422,7 +422,7 @@ const store_write_cfg = () => CY.store.write('settings.ini', CY.ini.stringify(G.
   G.world.game_minutes = 15 * 60; check('游戏时钟夜里是夜晚', G.clock().night === true, G.clock().hh);
   G.cfg.time.daynight = 'system'; await G.saveCfg();
   G.cfg.interrupt.frequency = 'normal';
-  check('时间只有现实，一倍速，长按', G.timeMode() === 'real' && G.playMode() === 'reality' && G.inputMode() === 'hold');
+  check('动作采用点击', G.inputMode() === 'click');
   check('长按时间不是线性的', G.holdFor(1) < G.holdFor(10) && G.holdFor(10) < G.holdFor(60) && G.holdFor(60) <= 6 && G.holdFor(600) === 6);
   G.world.game_minutes = 0;
     check('账号功能默认未启用，没有服务地址就不出现', !CY.account.enabled(G.cfg) && !CY.account.configured(G.cfg) && CY.account.status().signedIn === false && CY.account.consentRecord('upload', true).granted === true);

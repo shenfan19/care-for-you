@@ -44,7 +44,7 @@
      测试和没有世界的场合（W.enforce 为假）不触发。玩家随时可以自己做，自己做的和自动的走同一条路 */
   G.leadAuto = () => {
     const W = CY.world;
-    if (!W || !W.enforce || W.holding || G.world.trip || (W.escort && W.player().place !== 'home')) return false;
+    if (!W || !W.enforce || G.careBusy() || G.world.trip || (W.escort && W.player().place !== 'home')) return false;
     return Date.now() - W.lastActive >= G.E('game').lead_auto.idle_seconds * 1000 && !W.actPose();
   };
   G.protagonist = () => { const p = G.world.protagonist && G.get(G.world.protagonist); return p && p.person.active !== false && G.canLead(p) ? p : null; };

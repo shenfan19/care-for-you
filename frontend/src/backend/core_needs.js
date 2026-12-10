@@ -42,5 +42,19 @@
     for (const k of Object.keys(v.needs)) if (N.names.has(k)) needs[k] = now['p_' + k];
     return { needs, mood: now.mood_v };
   };
+  let careCore;
+  N.careFraction = (duration, previous, elapsed) => {
+    if (!CY.lmSim) return (elapsed - previous) / duration;
+    if (!careCore) {
+      const model = jsyaml.load(CY.game.T()['templates/care_action.yaml']);
+      const inputs = Object.fromEntries(['duration', 'previous', 'elapsed'].map(key => [key, { delivery: 'level' }]));
+      const pack = { kind: 'sim', pack_id: 'care_action@1', versions: { contract: 2 }, step_minutes: 1, inputs, outputs: { relief_fraction: {} } };
+      careCore = new CY.lmSim.LMCore({ model, pack });
+      careCore.add({ id: 'care' });
+    }
+    const writes = Object.entries({ duration, previous, elapsed }).map(([key, value]) => ({ var: key, value, source: 'player' }));
+    return careCore.step({ v: 2, kind: 'step', minutes: 1, subjects: [{ id: 'care', writes }] }).subjects[0].outputs.relief_fraction;
+  };
+
   N.forget = pid => { delete N.units[pid]; };
 })(globalThis.CY = globalThis.CY || {});

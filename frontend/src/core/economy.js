@@ -70,6 +70,7 @@
   /* 这个人此刻是不是在岗：主角看他自己是不是坐在办公桌前，别人看世界里的位置；没有世界或不强制就位时只看时段；离线算在岗 */
   G.atPost = (p, offline) => {
     const W = CY.world;
+    if (!offline && p === G.protagonist() && G.careBusy()) return false;
     if (!G.isWorkTime() || G.isSleeping(p)) return false;
     if (offline || !W || !W.enforce) return true;
     return p === G.protagonist() ? W.atWork() : W.isWorking(p);
@@ -85,7 +86,7 @@
   };
   /* 每次时间推进：赚钱 */
   G.economyTick = (gmin, offline) => {
-    const hours = G.econHours(gmin), lead = G.protagonist();   /* 钱按现实时间：加速模式下每个游戏小时折回去 */
+    const hours = G.econHours(gmin), lead = G.protagonist();
     if (typeof G.world.money !== 'number') G.world.money = G.START_MONEY;
     const mul = G.efficiency() * G.householdBonus();
     let k = G.focusStep(gmin, !!lead && G.workers().includes(lead) && G.atPost(lead, offline));   /* 主角的专注：在岗就爬，不在岗掉回 floor */

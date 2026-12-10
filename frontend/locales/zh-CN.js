@@ -59,11 +59,11 @@ CY.i18n.register('zh-CN', {
   'about.p1': '手停一停，照看一下家里人。你在工作，他们会不定时来叫你一声。没有分数，也没有惩罚。',
   'about.p2': '这是一个个人项目，以 MIT 许可证发布。',
   'set.time_mode': '时间',
-  'set.time_mode_note': '标准模式下现实 1 秒是游戏 1 分钟，现实 24 分钟是游戏里的一天，适合开在工作旁边挂着。加速模式是它的几倍。两种模式每现实秒赚的钱一样，加速不多赚。',
+  "set.time_mode_note": "标准模式下现实 1 秒等于游戏 1 分钟。收入和照护进度随游戏时间推进。",
   'time_mode.normal': '标准（现实 1 秒 = 游戏 1 分钟）',
   'time_mode.fast': '加速 ×{n}',
-  'time_mode.confirm': '切换到加速 ×{n}？只是游戏里的时间变快，赚钱仍按现实时间算，不会赚得更快。',
-  'time_mode.fast_note': '加速模式已开启。只有游戏里的时间变快，赚钱仍按现实时间算，不会更快。想挂在工作旁边，请切回普通模式。',
+  "time_mode.confirm": "切换到加速 ×{n}？收入和照护会随游戏时间加快。",
+  "time_mode.fast_note": "加速模式已开启。收入和照护随游戏时间加快。",
   'set.know': '知识与参考文献',
   'know.intro': '游戏里每个有现实依据的节奏都列在这里，附上出处。没有可靠出处的，就写明是游戏设定。',
   'know.checked': '出处核对过摘要或官方页面，没有逐篇读全文。',
@@ -306,7 +306,7 @@ CY.i18n.register("zh-CN", {"social.pets": "{a}和{b}追着玩了一阵。"});
 CY.i18n.register("zh-CN", {"corner.day": "第 {n} 天", "brand.name": "Care for You"});
 CY.i18n.register("zh-CN", {"corner.day": "第 {n} 天"});
 CY.i18n.register("zh-CN", {"lbl.interrupt.countdown_seconds": "提醒倒计时，秒", "lbl.economy.work_hours": "工作时段", "lbl.audio.music_volume": "背景音乐", "lbl.audio.sfx_volume": "音效", });
-CY.i18n.register("zh-CN", {"about.p1": "Care for You 是一个在网页里玩的小游戏。家里有老人、宝宝、猫狗、花草，你一边工作，他们会不定时来叫你一声：要杯水，说句话，陪一会儿。你停下手，照看一下，再回去做自己的事。没有分数，没有失败，不用下载，不用账号。", "about.how": "点一个人看他想要什么，按住动作键，等圆圈走满就做完了。点窗体右上角的时间可以调快慢。开着标签页放在一边做自己的事就行。", "about.title": "关于 Care for You"});
+CY.i18n.register("zh-CN", {"about.p1": "Care for You 是一个在网页里玩的小游戏。家里有老人、宝宝、猫狗、花草，你一边工作，他们会不定时来叫你一声：要杯水，说句话，陪一会儿。你停下手，照看一下，再回去做自己的事。没有分数，没有失败，不用下载，不用账号。", "about.how": "点角色查看需求，点动作加入队列，再点队列里的动作即可移除。点击右上角的时钟可以切换速度。", "about.title": "关于 Care for You"});
 CY.i18n.register("zh-CN", {"about.tab_data": "数据驱动", "data.intro": "角色什么时候要什么，说什么话，都是数据决定的，不是写死在程序里的。驱动方式有三种，现在只有第一种是完整可用的，默认也只用第一种。", "data.h1": "一，概率查表，已完成，默认", "data.p1": "每个人的需求按各自的速度增长，什么时候出事、说哪句话、谁帮谁，都是查明文文件里的表和概率。文件在数据文件夹里，用记事本改了就生效。也可以换成你自己的程序，接口公开。", "data.h2": "二，数值积分，未完成", "data.p2": "把需求、心情和身体当成连续变化的数值，按方程一步步推进，而不是查表。目前只有一个可以自己运行的实验后端，还没有接进游戏的界面，也没有经过验证，不建议当真。", "data.h3": "三，AI 接入，未完成", "data.p3": "AI 接入让外部的 AI 服务来改写台词，默认关闭，目前只是实验。只有你在高级设置里打开并填入服务地址，才会把角色的名字、身份和当前情绪等少量内容发给你选的服务，你回答过的话默认不发。服务由第三方提供，怎么处理数据由它的政策决定。密钥明文存在设置文件里，不要把设置文件分享给别人，存档下载默认不含密钥。", "priv.p3": "游戏默认不会发送你的游玩数据。只有你在高级设置中开启可选的联网功能时，所选服务才会收到该功能所需的数据，例如角色状态或对话上下文。", "cred.p3": "画面素材来自 Kenney（CC0 1.0，kenney.nl）：Furniture Kit、Mini Characters、Cube Pets、Car Kit、City Kit Commercial、Food Kit、Mini Market。"});
 CY.i18n.register("zh-CN", {"about.tab_data": "数据与隐私", "data.head": "数据怎么驱动", "about.p4": "还在打磨，欢迎意见和建议。", "au.issues": "意见与问题", "au.mail": "邮件", "au.credits": "致谢"});
 CY.i18n.register("zh-CN", {"cred.p3": "画面素材来自 Kenney（CC0 1.0，kenney.nl）：Furniture Kit、Mini Characters、Cube Pets、Car Kit、City Kit Commercial、Food Kit、Mini Market。"});
@@ -340,3 +340,5 @@ CY.i18n.register("zh-CN", {"lbl.play.lead_auto":"主控角色自动行动","ini.
 CY.i18n.register("zh-CN", {"au.contrib": "贡献", "au.contrib_p1": "游戏里的角色、台词和情境是有意倾斜地选的：偏向日常照护里的小事，比如一杯水、一句话、一点陪伴，少写戏剧性的医疗场面。这是第一版的取舍，不代表照护里什么更重要。", "au.contrib_p2": "非常欢迎您提出建议和批评，也欢迎推荐新内容，或提供能让内容更贴近生活的数据和出处。角色、台词、角色卡、来客和翻译都是数据文件夹里的普通文件，不用写代码就能添加。", "au.contrib_p3": "被采用的内容会以您的署名在本页发布，姓名或笔名由您决定，作品的权利仍属于您。内容与游戏一样以 MIT 许可证发布，方便大家继续使用和改进。"});
 
 CY.i18n.register("zh-CN", {"author.past": "我还做了时间旅行经营游戏 {past}。"});
+
+CY.i18n.register("zh-CN", {"care.queue":"照护队列","care.remove":"移除{action} · 还需{time}","nav.travel_queue":"前往{place} · {time}","about.how":"点角色查看需求，点动作加入队列，再点队列里的动作即可移除。点击右上角的时钟可以切换速度。"});

@@ -49,12 +49,12 @@
   };
   U.buildRoom = function (root) {
     U.room = root;
-    root.innerHTML = '<div class="scenewrap"><div class="scene" id="scene"></div></div><div class="stagewrap"><div class="stage" id="stage"></div></div><div class="placenav" id="placeNav"></div><button class="navarrow l" id="navL" aria-label="‹">‹</button><button class="navarrow r" id="navR" aria-label="›">›</button><div class="roster" id="roster"></div><div class="cornerbox"><button class="corner" id="cornerTime"></button><button class="corner" id="cornerFamily" style="display:none;cursor:default"></button><button class="corner" id="cornerMoney"></button><button class="corner" id="cornerMusic"></button><button class="corner" id="cornerPeople">👥</button></div><div class="logwin" id="logwin"><div class="logbar" id="logBar" role="button" tabindex="0" aria-expanded="false"></div><div class="logbody" id="logBody"><section id="feed"></section></div></div><div class="toast" id="modeToast"></div><div class="dlgcard" id="dlgCard"></div><svg id="hold" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" cx="32" cy="32" r="26"/></svg>';
+    root.innerHTML = '<div class="scenewrap"><div class="scene" id="scene"></div></div><div class="stagewrap"><div class="stage" id="stage"></div></div><div class="placenav" id="placeNav"></div><button class="navarrow l" id="navL" aria-label="‹">‹</button><button class="navarrow r" id="navR" aria-label="›">›</button><div class="roster" id="roster"></div><div class="care-queue" id="careQueue" role="group"></div><div class="cornerbox"><button class="corner" id="cornerTime"></button><button class="corner" id="cornerFamily" style="display:none;cursor:default"></button><button class="corner" id="cornerMoney"></button><button class="corner" id="cornerMusic"></button><button class="corner" id="cornerPeople">👥</button></div><div class="logwin" id="logwin"><div class="logbar" id="logBar" role="button" tabindex="0" aria-expanded="false"></div><div class="logbody" id="logBody"><section id="feed"></section></div></div><div class="toast" id="modeToast"></div><div class="dlgcard" id="dlgCard"></div>';
     root.addEventListener('pointerdown', e => { if (!e.target.closest('#ringLayer') && !e.target.closest('.cx')) U.closeRing(); });
     document.addEventListener('pointerdown', e => { if (!root.contains(e.target) && !e.target.closest('#ringLayer')) U.closeRing(); });
     /* 左右滑动换地点 */
     let sx = null;
-    root.addEventListener('pointerdown', e => { sx = e.target.closest('.cx') || e.target.closest('#ringLayer') || e.target.closest('#placeNav') || e.target.closest('.navarrow') ? null : e.clientX; });
+    root.addEventListener('pointerdown', e => { sx = e.target.closest('.cx') || e.target.closest('#ringLayer, #careQueue, #roster') || e.target.closest('#placeNav') || e.target.closest('.navarrow') ? null : e.clientX; });
     root.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 70) U.cyclePlace(dx < 0 ? 1 : -1); });
     /* 鼠标悬停：移到谁身上，谁的菜单就弹出，不用点 */
     root.addEventListener('pointermove', onHover);
@@ -85,8 +85,8 @@
   const setHov = id => { for (const c of U.room.querySelectorAll('.cx.hov')) if (c.dataset.id !== id) c.classList.remove('hov'); const c = id && $r(`.cx[data-id="${id}"]`); if (c) c.classList.add('hov'); };
   function onHover(e) {
     if (e.pointerType && e.pointerType !== 'mouse') return;
-    if (U.holdPid || e.buttons) return;
-    if (e.target.closest('.bubble, #dlgCard, #placeNav, #roster, .cornerbox')) { clearTimeout(hoverT); hoverT = null; setHov(null); return; }
+    if (e.buttons) return;
+    if (e.target.closest('.bubble, #dlgCard, #placeNav, #roster, #careQueue, .cornerbox')) { clearTimeout(hoverT); hoverT = null; setHov(null); return; }
     const ring = $r('#ringLayer'), g = ring && U.ringGeom;
     const overRing = ring && (e.target.closest('#ringLayer') || (g && e.clientX >= g.l - 12 && e.clientX <= g.r + 12 && e.clientY >= g.t - 12 && e.clientY <= g.b + 12));
     const hit = overRing && e.target.closest('#ringLayer') ? null : U.pickAt(e.clientX, e.clientY), id = hit ? hit.dataset.id : null;
@@ -99,7 +99,7 @@
       return;
     }
     if (hoverT) { clearTimeout(hoverT.t); hoverT = null; }
-    if (ring && U.ringByHover && !overRing && !closeT) closeT = setTimeout(() => { closeT = null; if (!U.holdPid && U.ringByHover) { U.closeRing(); U.hoverId = null; U.syncFreeze(); } }, 400);
+    if (ring && U.ringByHover && !overRing && !closeT) closeT = setTimeout(() => { closeT = null; if (U.ringByHover) { U.closeRing(); U.hoverId = null; U.syncFreeze(); } }, 400);
     else if (overRing) { clearTimeout(closeT); closeT = null; }
     if (!ring && !id && U.hoverId) { U.hoverId = null; U.syncFreeze(); }
   }
@@ -190,7 +190,7 @@
     else if (!on && el._frozen) { el._frozen = false; el._pos = null; el.style.transition = ''; }
   };
   U.hoverId = null;
-  U.frozenIds = () => { const s = new Set(); if (U.hoverId) s.add(U.hoverId); if ($r('#ringLayer') && U.sel) s.add(U.sel); if (U.holdPid) s.add(U.holdPid); for (const id in G.req) s.add(id); return s; };
+  U.frozenIds = () => { const s = new Set(); if (U.hoverId) s.add(U.hoverId); if ($r('#ringLayer') && U.sel) s.add(U.sel); for (const id in G.req) s.add(id); return s; };
   U.syncFreeze = () => {
     const ids = U.frozenIds(), W = CY.world;
     for (const id of [...W.frozen]) if (!ids.has(id)) W.freeze(id, false);
@@ -311,7 +311,7 @@
     U.updateCam(fam ? null : laid, people);
     U.renderCard(people);
     U.fitBubbles(U.room);
-    U.syncFreeze(); U.renderPlayer(); U.renderNav(); U.renderRoster();
+    U.syncFreeze(); U.renderPlayer(); U.renderNav(); U.renderRoster(); U.renderCareQueue();
   };
 
   /* 对话气泡不出框，不互相压：每次画完量一下。超出左右就往里挪，尖角仍指着说话的人；顶上放不下就压低一点；两个气泡重叠，后面的往上让 */
@@ -412,38 +412,34 @@
     nav.dataset.sig = sig;
     const pn = U.pageName(U.viewPlace);
     nav.innerHTML = `<b>${esc(pn)}</b>` +
-      (away ? `<button class="travel" id="travelBtn">${esc(t('nav.travel_hold', { place: pn, n: W.travelHold(at.place, U.viewPlace) }))}</button>` : '');
+      (away ? `<button class="travel" id="travelBtn">${esc(t('nav.travel_queue', { place: pn, time: U.fmtMinutes(min) }))}</button>` : '');
     nav.querySelectorAll('[data-d]').forEach(b => b.onclick = e => { e.stopPropagation(); U.cyclePlace(+b.dataset.d); });
     const tb = nav.querySelector('#travelBtn');
     if (!tb) return;
-    tb.onpointerdown = e => {
-      e.preventDefault(); tb.setPointerCapture(e.pointerId);
-      const dur = W.travelHold(at.place, U.viewPlace) * 1000, t0 = performance.now(); let raf;
-      const stop = ok => { win().cancelAnimationFrame(raf); tb.style.setProperty('--k', 0); tb.onpointerup = tb.onpointercancel = null; if (ok) { W.travel(U.viewPlace); U.renderRoom(true); } };
-      const step = () => { const k = Math.min(1, (performance.now() - t0) / dur); tb.style.setProperty('--k', k); if (k >= 1) stop(true); else raf = win().requestAnimationFrame(step); };
-      tb.onpointerup = tb.onpointercancel = () => stop(false); raf = win().requestAnimationFrame(step);
-    };
+    tb.onclick = () => G.queueTravel(U.viewPlace);
   };
   /* 角上缩小的名单：原来的头像和状态，点一下出菜单 */
   U.renderRoster = function () {
     const box = $r('#roster'); if (!box) return;
-    const people = G.activePeople(), fam = U.viewPlace === 'family' || !U.PAGES().length;
-    box.style.display = fam || !people.length ? 'none' : '';
-    if (fam) return;
-    const sig = U.viewPlace + '|' + people.map(p => [U.pageOf(p), p.id, p.person.name, Math.round(p.state.mood * 10), Math.round(G.maxNeed(p) * 10), !!G.req[p.id], G.needy(p), G.topNeed(p), G.isSleeping(p), !!G.flag(p, 'hospital'), !!G.flag(p, 'hurt')].join(':')).join('|') + CY.i18n.lang;
+    const people = G.activePeople();
+    box.style.display = people.length ? '' : 'none';
+    const needs = p => Object.entries(G.needsOf(p)).filter(([k]) => G.need(p, k) > U.NEED_LIT);
+    const sig = U.viewPlace + '|' + people.map(p => [U.pageOf(p), p.id, p.person.name, Math.round(p.state.mood * 10), Math.round(G.maxNeed(p) * 10), !!G.req[p.id], G.needy(p), needs(p).map(([k]) => k).join(','), G.isSleeping(p), !!G.flag(p, 'hospital'), !!G.flag(p, 'hurt')].join(':')).join('|') + CY.i18n.lang;
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
     box.innerHTML = people.map(p => {
-      const defs = G.needsOf(p), tn = G.topNeed(p), urgent = G.need(p, tn) > U.NEED_LIT;
       const pg = U.pageOf(p), away = pg !== U.viewPlace;
       return `<div class="rcard ${G.req[p.id] || G.needy(p) ? 'calling' : ''} ${away ? 'away' : ''} ${U.sel === p.id ? 'sel' : ''}" data-id="${p.id}" title="${esc(p.person.name + (away ? ' → ' + U.pageName(pg) : ''))}"><div class="av">${CY.avatar(p)}</div>
         <div class="rn">${esc(p.person.name)}${G.isSleeping(p) ? ' 💤' : ''}${G.flag(p, 'hospital') ? ' 🏥' : ''}${G.flag(p, 'hurt') ? ' ❗' : ''}</div>
-        <div class="bar mood"><i style="width:${Math.round(p.state.mood * 100)}%"></i></div>${urgent ? `<span class="rb ${G.need(p, tn) > 0.85 ? 'urgent' : ''}" title="${esc(G.needLabel(tn, defs[tn]))}">${(defs[tn] || {}).icon || '•'}</span>` : ''}${away ? `<span class="rl">→ ${esc(U.pageName(pg))}</span>` : ''}<span class="ri" data-i="${p.id}">ⓘ</span></div>`;
+        <div class="bar mood"><i style="width:${Math.round(p.state.mood * 100)}%"></i></div>${needs(p).length ? `<div class="roster-needs">${needs(p).map(([k, def]) => `<button type="button" data-need="${esc(k)}" title="${esc(G.needLabel(k, def))}" aria-label="${esc(G.needLabel(k, def))}">${def.icon || '•'}</button>`).join('')}</div>` : ''}${away ? `<span class="rl">→ ${esc(U.pageName(pg))}</span>` : ''}<span class="ri" data-i="${p.id}">ⓘ</span></div>`;
     }).join('');
     box.querySelectorAll('.rcard').forEach(el => el.onclick = e => {
       e.stopPropagation();
       if (e.target.closest('.ri')) { U.statusDialog(el.dataset.id); return; }
       const pid = el.dataset.id, pp = G.get(pid), pg = pp && U.pageOf(pp);
+      const need = e.target.closest('[data-need]');
+      const action = need && Object.values(G.actionsOf(pp)).find(a => (a.effect || {})[need.dataset.need] > 0);
+      if (action) { G.queueCare(pid, action.id); return; }
       if (pg && pg !== U.viewPlace) {   /* 人在别的页：先过去，再在那里打开操作圈 */
         const L = U.PAGES(), i = L.indexOf(U.viewPlace), j = L.indexOf(pg), n = L.length, fwd = (j - i + n) % n;
         U.sel = pid; U.ringByHover = false; U.goPage(pg, fwd <= n - fwd ? 1 : -1); U.openRing(pid); return;
@@ -452,8 +448,8 @@
     });
   };
 
-  /* ---------- 环形菜单与长按 ---------- */
-  /* 每个动作一个图标，围成一圈。悬停在中间显示名字和要按多久。有需求的动作是彩色，其余是灰色，灰色的也能点。 */
+  /* ---------- 照护菜单 ---------- */
+  /* 每个动作一个图标，围成一圈。悬停显示名字和游戏耗时。有需求的动作是彩色，其余是灰色，灰色的也能点。 */
   const ACT_ICON = {
     park: '🌳', street: '🏪', pet: '🤚', hug: '🤗', water: '💧', feed: '🍼', meal: '🍲', diaper: '🚼', bath: '🛁', play: '🧸', read: '📖', soothe: '🌙', homework: '📚', game: '🎮', chat: '💬', rest: '🛋', walk: '🚶', hand: '🤝', doctor: '🩺',
     groom: '✨', vet: '🏥', clean: '🧹', train: '🎓', teach: '🗣', warm: '🔥', veggie: '🥬', mist: '💦', sun: '☀', fertilize: '🌱', prune: '✂', repot: '🪴',
@@ -505,16 +501,15 @@
     layer.appendChild(label);
     const grid = doc().createElement('div'); grid.className = 'opgrid';
     acts.map(a => ({ a, urgent: U.actUrgent(p, a) })).sort((x, y) => (y.urgent ? 1 : 0) - (x.urgent ? 1 : 0)).forEach(({ a, urgent }) => {
-      const sec = G.holdSeconds(a), cost = t('unit.sec', { n: sec % 1 ? sec.toFixed(1) : sec });
+      const cost = U.fmtMinutes(G.actionDuration(a));
       const text = a.label + ' · ' + cost;
       const b = doc().createElement('button');
       b.className = 'ico ' + (urgent ? 'urgent' : 'calm');
-      b.title = text; b.setAttribute('aria-label', text);
+      b.title = text; b.dataset.action = a.id; b.setAttribute('aria-label', text);
       b.innerHTML = `<span class="e">${U.actIcon(p, a)}</span>`;
       const show = () => { label.innerHTML = `<b>${U.pediaLink('act:' + a.id, a.label)}</b><small>${esc(cost)}</small>`; };
       b.onpointerenter = show; b.onfocus = show; b.onpointerleave = home; b.onblur = home;
-      b.onpointerdown = e => { e.preventDefault(); show(); b.setPointerCapture(e.pointerId); const r = b.getBoundingClientRect(); U.startHold(pid, a, r.left + r.width / 2, r.top + r.height / 2); };
-      b.onpointerup = b.onpointercancel = () => U.endHold(false);
+      b.onclick = () => { show(); G.queueCare(pid, a.id); };
       grid.appendChild(b);
     });
     layer.appendChild(grid);
@@ -580,41 +575,54 @@
     }
   };
 
-  /* 长按：按住这么多秒，动作才做完。要照顾的人在别的地点，先去那里。同一个地点，主角直接出现在他旁边。
-     中途松手就没做，主角留在原地几秒，勾了自动回岗位再回去。 */
-  let hold = null;
-  U.startHold = function (pid, a, x, y) {
-    U.endHold(false);
-    const W = CY.world, p = G.get(pid), need = W.enforce && p ? W.presenceNeed(p) : null;
-    if (need && need.offsite) { G.toastFor(p, t(need.outing ? 'toast.outing' : 'toast.offsite', { name: p.person.name, place: t('loc.' + need.place) }), 'soft'); U.closeRing(); return; }
-    W.holding = true;
-    const h = $r('#hold');
-    h.style.display = 'block'; h.style.left = x + 'px'; h.style.top = y + 'px';
-    const fg = h.querySelector('.fg'), C = 2 * Math.PI * 26;
-    fg.style.strokeDasharray = C; fg.style.strokeDashoffset = C;
-    U.holdPid = pid;
-    hold = { pid, a, start: performance.now(), dur: Math.max(1, G.holdSeconds(a) * 1000), C, fg, win: win() };
-    const step = () => {
-      if (!hold) return;
-      const k = Math.min(1, (performance.now() - hold.start) / hold.dur);
-      hold.fg.style.strokeDashoffset = hold.C * (1 - k);
-      if (k >= 1) U.endHold(true); else hold.raf = hold.win.requestAnimationFrame(step);
-    };
-    hold.raf = hold.win.requestAnimationFrame(step);
-  };
-  U.endHold = function (done) {
-    if (!hold) return;
-    const h = hold; hold = null; U.holdPid = null;
-    h.win.cancelAnimationFrame(h.raf);
-    CY.world.holding = false; CY.world.lastActive = Date.now();
-    const el = $r('#hold'); if (el) el.style.display = 'none';
-    if (done) {
-      U.closeRing();
-      /* 送礼不是一次照料：长按做完后弹出礼物选择窗，选了才送 */
-      if (h.a.id === 'gift') { U.renderRoom(true); U.giftDialog(h.pid); return; }
-      G.perform(h.pid, h.a.id);
+  U.renderCareQueue = function () {
+    const box = $r('#careQueue');
+    if (!box) return;
+    box.setAttribute('aria-label', t('care.queue'));
+    const queue = G.careQueue();
+    for (const button of [...box.children]) if (!queue.includes(button.task)) button.remove();
+    box.style.setProperty('--rows', Math.max(1, Math.min(3, Math.ceil(queue.length / 6))));
+    queue.forEach((task, i) => {
+      const p = G.get(task.pid), a = p && G.actionsOf(p)[task.action];
+      const label = task.place ? U.pageName(task.place) : [p && p.person.name, a && a.label].filter(Boolean).join(' · ');
+      let button = [...box.children].find(el => el.task === task);
+      if (!button) {
+        button = doc().createElement('button');
+        button.type = 'button'; button.task = task;
+        button.onclick = () => {
+          if (!task.started && p) U.returnCareIcon(button, p.id);
+          G.removeCare(task);
+        };
+      }
+      if (box.children[i] !== button) box.insertBefore(button, box.children[i] || null);
+      const icon = task.place ? '🚶' : a ? U.actIcon(p, a) : '×';
+      if (button.dataset.icon !== icon) { button.dataset.icon = icon; button.innerHTML = icon; }
+      button.classList.toggle('forecast', !task.place && (!a || !U.actUrgent(p, a)));
+      button.classList.toggle('running', i === 0 && !!task.started);
+      button.style.setProperty('--progress', (task.elapsed / task.duration * 100) + '%');
+      button.title = t('care.remove', { action: label, time: U.fmtMinutes(task.duration - task.elapsed) });
+      button.setAttribute('aria-label', button.title);
+    });
+    const ring = $r('#ringLayer'), selected = G.get(U.sel);
+    if (ring && selected) for (const b of ring.querySelectorAll('[data-action]')) {
+      const action = G.actionsOf(selected)[b.dataset.action];
+      const urgent = action && U.actUrgent(selected, action);
+      b.classList.toggle('urgent', !!urgent);
+      b.classList.toggle('calm', !urgent);
     }
-    U.renderRoom(true);
   };
+
+  U.returnCareIcon = (button, pid) => {
+    const target = [...U.room.querySelectorAll('#roster .rcard')].find(el => el.dataset.id === pid);
+    if (!target || win().matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const from = button.getBoundingClientRect(), to = target.getBoundingClientRect();
+    const icon = button.cloneNode(true);
+    icon.disabled = true; icon.classList.add('care-return'); icon.setAttribute('aria-hidden', 'true');
+    Object.assign(icon.style, { left: from.left + 'px', top: from.top + 'px' });
+    doc().body.appendChild(icon);
+    icon.animate([{}, { transform: 'translate(' + (to.left - from.left) + 'px,' + (to.top - from.top) + 'px) scale(.65)', opacity: 0 }],
+      { duration: 260, easing: 'ease-in-out' }).finished.then(() => icon.remove(), () => icon.remove());
+  };
+  G.bus.on('careGift', ({ pid }) => { U.closeRing(); U.giftDialog(pid); });
 
 })(globalThis.CY = globalThis.CY || {});

@@ -50,7 +50,7 @@
   function renderCurves(root) {
     const people = G.people.filter(p => p.person.active !== false);
     if (!people.some(p => p.id === view.cwho)) view.cwho = people.length ? people[0].id : '';
-    const p = G.get(view.cwho), h = (p && G.hist[p.id]) || [];
+    const p = G.get(view.cwho), h = p ? G.hourlyCurve(p.id) : [];
     const keys = p ? Object.keys(G.needsOf(p)).concat(['mood', 'frailty']) : [];
     const label = k => (k === 'mood' || k === 'frailty' ? t('curves.' + k) : CY.tOr('need.' + k, (G.needsOf(p)[k] || {}).label || k));
     const pchips = people.map(q => `<button class="chip ${view.cwho === q.id ? 'on' : ''}" data-cw="${q.id}">${esc(q.person.name)}</button>`).join('');
@@ -58,11 +58,16 @@
     let svg = '';
     if (h.length < 2) svg = `<div class="mute" style="margin:10px 0">${esc(t('curves.empty'))}</div>`;
     else {
-      const W = 720, H = 220, L = 30, R = 8, T = 8, B = 22, t0 = h[0].t, t1 = h[h.length - 1].t, X = x => L + (W - L - R) * (x - t0) / Math.max(1, t1 - t0), Y = v => T + (H - T - B) * (1 - Math.max(0, Math.min(1, v)));
+      const W = 720, H = 220, L = 30, R = 8, T = 8, B = 22, t0 = h[0].t, t1 = Math.max(h[h.length - 1].t, t0 + 360), X = x => L + (W - L - R) * (x - t0) / Math.max(1, t1 - t0), Y = v => T + (H - T - B) * (1 - Math.max(0, Math.min(1, v)));
       let g = '';
       for (let v = 0; v <= 1.001; v += 0.25) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${L - 4}" y="${Y(v) + 3}" font-size="9" text-anchor="end" fill="currentColor" opacity=".5">${v.toFixed(2)}</text>`;
-      const clk = m => { const dm = ((m + (typeof G.world.clock_shift === 'number' ? G.world.clock_shift : 0)) % 1440 + 1440) % 1440; return String(Math.floor(dm / 60)).padStart(2, '0') + ':' + String(Math.floor(dm % 60)).padStart(2, '0'); };
-      for (let i = 0; i <= 4; i++) { const m = t0 + (t1 - t0) * i / 4; g += `<text x="${X(m)}" y="${H - 6}" font-size="9" text-anchor="${i === 4 ? 'end' : i === 0 ? 'start' : 'middle'}" fill="currentColor" opacity=".55">${clk(m)}</text>`; }
+      const clk = m => { const dm = ((m + (G.world.clock_shift ?? G.E('clock').default_shift)) % 1440 + 1440) % 1440; return String(Math.floor(dm / 60)).padStart(2, '0') + ':' + String(Math.floor(dm % 60)).padStart(2, '0'); };
+      const interval = 360 * Math.max(1, Math.ceil((t1 - t0) / (4 * 360)));
+      const shift = G.world.clock_shift ?? G.E('clock').default_shift;
+      for (let m = Math.ceil((t0 + shift) / interval) * interval - shift; m <= t1; m += interval) {
+        const day = Math.floor((m + shift) / 1440) + 1;
+        g += `<text x="${X(m)}" y="${H - 6}" font-size="9" text-anchor="${X(m) > W - 65 ? 'end' : X(m) < L + 25 ? 'start' : 'middle'}" fill="currentColor" opacity=".55">D${day} ${clk(m)}</text>`;
+      }
       const lines = keys.map((k, i) => {
         if (view.off[k]) return '';
         const pts = h.map(e => [X(e.t), Y(k === 'mood' || k === 'frailty' ? e[k] : e.needs[k])]).filter(q => !isNaN(q[1]));

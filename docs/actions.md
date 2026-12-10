@@ -15,6 +15,12 @@ This page explains which actions appear when you click a person, and why.
 
 This keeps a need from having two buttons that do the same thing. For example you will not see both "pour water" and "pour water to drink" on yourself, or both "help with medicine" and "take my own pills".
 
+## Queue and duration
+
+Click an action to schedule it. The queue at the bottom right shows the active action and upcoming actions. Grey icons mark actions whose corresponding need is still low. Click a queued icon to remove it. Cancelling an active action keeps the relief already applied.
+
+The duration is measured in game minutes. Water takes 3 minutes, a chat takes 20, and cooking takes 60. The LM action model applies a proportional share of need relief as each minute passes.
+
 ## Pairs
 
 | Need | Care action, on someone else | Self action, on yourself |

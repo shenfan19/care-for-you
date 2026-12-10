@@ -1,4 +1,4 @@
-version: 13
+version: 14
 # 规则代码里的数都写在这里，改数不改代码。源头是这个 YAML，部署前 tools/build_config.js 把它打包成 templates_packed.js；
 # 读不到的键直接报错，代码里不给默认值，所以缺了哪一项一运行就知道。改了内容把 version 加一，旧存档才会更新。
 share:
@@ -140,7 +140,8 @@ game:
   learn: { resp_keep: 0.8, needy_fast: 0.03, needy_slow: 0.01, fast_latency: 10, needy_min: 0.1, needy_max: 0.95, needy_drop: 0.03, k_slope: 0.15, k_min: 0.3, k_max: 2.5, needy_weight_base: 0.4 }
   self_act: { efficiency: 0.7, mood: 0.02 }   # 角色自己动手：效果打折，心情加一点
   frailty_cross: { weak: 0.7, recover: 0.5 }  # 虚弱度跨过这两条线记一笔
-  hist: { step: 15, keep: 600 }               # 状态曲线：每隔多少游戏分钟记一点，最多留多少点
+  care_queue: { min_minutes: 1 }
+  hist: { step: 60, keep: 600 }               # 状态曲线：每隔多少游戏分钟记一点，最多留多少点
   test_boost: 30                     # 测试档需求涨得快多少倍
   need_dynamics:
     rest_sleep_recovery: 0.12        # 睡着时疲倦每游戏小时恢复多少

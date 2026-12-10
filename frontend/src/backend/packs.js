@@ -137,12 +137,7 @@
     return out;
   };
 
-  /* 身体走多少分钟：和游戏给需求用的时间一致。钟面分钟乘配速，流速超过配速基准时需求按比例放慢；
-     测试档再乘需求加速的倍数。钟点照旧由 world 每步写入，所以几点吃饭、几点算夜里不受影响 */
-  K.bodyMinutes = minutes => {
-    const G = CY.game, pace = G.pace ? G.pace() : 1, boost = G.freq && G.freq() === 'test' ? G.E('game').test_boost : 1;
-    return minutes * pace * boost;
-  };
+  /* 仿真与正常游玩用同一个身体时钟，需求提醒频率不改变身体的增长速率。 */
   /* req 是 tick 的 drive 请求；返回 { directives, drives }，格式和远程后端一样 */
   K.drive = req => {
     const G = CY.game, out = { directives: [], drives: {} };
@@ -164,7 +159,7 @@
       }
       if (!subjects.length) continue;
       const before = Object.fromEntries(subjects.map(x => [x.id, core.read([x.id]).subjects[0].t]));
-      const r = core.step({ v: K.CONTRACT, kind: 'step', minutes: K.bodyMinutes(req.minutes), subjects });
+      const r = core.step({ v: K.CONTRACT, kind: 'step', minutes: req.minutes, subjects });
       for (const sub of r.subjects) {
         for (const w of sub.warnings || []) note(w);
         const emitted = K.emitted[sub.id] = K.emitted[sub.id] || {};

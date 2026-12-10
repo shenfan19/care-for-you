@@ -1,6 +1,11 @@
 /* Release notes bundled by tools/release.py. */
 globalThis.CY.releaseHistory = [
   {
+    "version": "1.2.0",
+    "date": "2026-12-10",
+    "notes": "### 中文\n\n- 状态曲线改为每游戏整点采样，横轴刻度至少间隔六小时。普通需求请求按周期触发，避免在同一轮饥饿或口渴中重复弹出。\n- 点角色动作即可排队。动作按游戏分钟执行，LM 模型按时间线性计算恢复。取消正在执行的动作会保留已生效的部分。\n- 左下头像显示可处理的需求，右下显示最多三行的动作队列。灰色动作可提前预约，并会随需求变化着色。\n- 加速模式按经过的游戏小时累积工资、退休金和外出收入。\n\n### English\n\n- Sample status at each in-game hour and space chart ticks at least six hours apart. Ordinary need requests rearm after recovery.\n- Click an action to queue it. The LM model applies relief linearly over game time. Cancelling an active action preserves the relief already applied.\n- Requests align with portraits at the bottom left. The queue stacks up to three rows at the bottom right and highlights planned tasks as needs become urgent.\n- Wages, pensions and outing income accrue by elapsed game time at every speed.\n"
+  },
+  {
     "version": "1.1.0",
     "date": "2026-12-10",
     "notes": "### 中文\n\n- Care 通过 HTTP 启动时从 frontend/lm 直接读取最新 LM 包，无需本地 deploy/build。\n- 身体模型升级到 care_body@5，加入如厕、夜尿与频繁排便模拟。\n- LM Pack 导出 Model、通用 Sim runtime 和配套 Opt；新增 Windows run_care.cmd 与重复安装指南。\n\n### English\n\n- Care loads the latest LM exports directly from frontend/lm over HTTP, with no local redeploy/build.\n- The body model is now care_body@5, adding bathroom, nocturia and frequent-stool simulation.\n- LM Pack exports Model data, the generic Sim runtime and matching Opt. Added the Windows run_care.cmd launcher and repeatable install guide.\n"

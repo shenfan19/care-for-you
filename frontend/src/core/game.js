@@ -1,5 +1,5 @@
 /* 游戏逻辑，不碰界面。数据都来自 store 里的明文文件。文字都通过 CY.t 取，所以换语言不用改这里。
-   核心是照顾的代价：现实模式下长按占用你现实里的时间，故事模式下点击占用游戏里的时间，完整体验里工作赚钱，照顾要用物品。 */
+   照护动作进入队列，占用游戏时间，需求恢复随执行进度结算。 */
 (function (CY) {
   const { ini, store } = CY;
   const t = (k, v) => CY.t(k, v);
@@ -648,13 +648,13 @@
   /* 每条带来源：player 玩家动作，dispatch 自动调度和家人自己做，event 随机事件和故事选择。积分后端按来源合并同一个输入 */
   G.pulse = (pid, key, source) => { if (key) (pulseBox[pid] = pulseBox[pid] || []).push({ id: String(key), source }); };
   G.takeActions = pid => { const l = pulseBox[pid] || []; delete pulseBox[pid]; return l; };
-  function applyEffects(p, a, scale, source) {
+  function applyEffects(p, a, scale, source, continuous = false) {
     const s = p.state, mods = G.traitMods(p);
-    G.pulse(p.id, a.id, source);
+    if (!continuous) G.pulse(p.id, a.id, source);
     const bo = G.shopBoost(p, a);   /* 买的东西让这一次动作的效果更多，只管当次，不改需求涨落的速度 */
     for (const k in a.effect || {}) if (k in s.needs) s.needs[k] = clamp(s.needs[k] + a.effect[k] * scale * (a.effect[k] > 0 ? (mods.effect[k] || 1) * (bo.scale[k] || 1) * bo.all : 1));   /* 效果是水平的增量，正数是补上 */
-    if (bo.mood) s.mood = clamp(s.mood + bo.mood);
-    if (a.frailty) s.frailty = clamp(s.frailty + a.frailty * (a.frailty > 0 ? mods.frailty : 1));
+    if (!continuous && bo.mood) s.mood = clamp(s.mood + bo.mood);
+    if (!continuous && a.frailty) s.frailty = clamp(s.frailty + a.frailty * (a.frailty > 0 ? mods.frailty : 1));
   }
   /* 这个动作这个角色自己做得了吗：卡里写了名单就按名单，没写就按年龄阶段 */
   G.canSelf = (p, a) => !!a.self && (p.person.self_actions ? p.person.self_actions.includes(a.id) : a.self === true || a.self.includes(G.stage(p)));
@@ -722,10 +722,11 @@
     G.bedCheck(p);
   };
 
-  /* 状态曲线用的历史：每 15 游戏分钟给每个人记一点需求、心情、虚弱度，只存在内存里，每人最多留 600 点，约六天半 */
+  /* 状态曲线用的历史：按游戏整点记录需求、心情、虚弱度，每人最多保留 600 个小时样本 */
   Object.defineProperty(G, 'HIST', { get: () => G.E('game').hist, configurable: true }); G.hist = {};   /* modules.js 在 game.js 之后载入，所以这里直接定义 */
   function sampleHist() {
-    const gm = Math.floor(G.world.game_minutes), b = Math.floor(gm / G.HIST.step);
+    const gm = Math.round(G.world.game_minutes), b = gm + (G.world.clock_shift ?? G.E('clock').default_shift);
+    if (b % G.HIST.step !== 0 || Math.abs(gm - G.world.game_minutes) > 1e-6) return;
     if (G._histB === b) return;
     G._histB = b;
     for (const p of G.activePeople()) {
@@ -735,7 +736,7 @@
     }
     if (G.sampleWorldCurve) G.sampleWorldCurve(gm);
   }
-  function advance(gmin, offline) {
+  function advanceSlice(gmin, offline, task) {
     if (gmin <= 0) return;
     const ND = G.E('game').need_dynamics, hours = gmin / 60, hp = hours * G.pace();   /* 需求、虚弱、自理按配速折算的小时算，钟面小时只管几点 */
     const boost = G.freq() === 'test' && !offline ? G.E('game').test_boost : 1;
@@ -750,7 +751,8 @@
       const night = G.isNight();
       const nc = CY.coreNeeds && CY.coreNeeds.ready() ? CY.coreNeeds : null;
       /* 速率里除了时间以外的各个倍数：不同需求，时段，睡着，住院，外出，性格，物品，节律 */
-      const chain = k => boost * (k === 'rest' && night ? 2 : 1) * (sleeping ? ND.sleeping_growth : 1) * (G.flag(p, 'hospital') ? ND.hospital_growth : 1) * (G.awayMult ? G.awayMult(p) : 1) * (mods.rate[k] || 1) * ((p.person.need_rate || {})[k] || 1) * (shop.rate[k] || 1) * G.rhythm(p, k);
+      const basic = k => k === 'hunger' || k === 'thirst';
+      const chain = k => (basic(k) ? 1 : boost) * (k === 'rest' && night ? 2 : 1) * (sleeping ? ND.sleeping_growth : 1) * (G.flag(p, 'hospital') ? ND.hospital_growth : 1) * (G.awayMult ? G.awayMult(p) : 1) * (mods.rate[k] || 1) * ((p.person.need_rate || {})[k] || 1) * (shop.rate[k] || 1) * G.rhythm(p, k);
       const cap = offline ? ND.offline_cap : 1, needsIn = {}, rates = {}, caps = {};
       for (const k in p.state.needs) if (nc && nc.has(k)) needsIn[k] = G.need(p, k);
       for (const k in defs) {
@@ -760,8 +762,8 @@
           if (modeled) { rates[k] = -ND.rest_sleep_recovery * G.pace() * shop.rest_sleep; caps[k] = 1; } else G.setNeed(p, 'rest', G.need(p, 'rest') - ND.rest_sleep_recovery * hp * shop.rest_sleep);
           continue;
         }
-        if (modeled) { rates[k] = defs[k].rateNow * G.pace() * chain(k); caps[k] = cap; continue; }   /* 有模型的需求交给共享核心，没有的仍在这里涨 */
-        G.setNeed(p, k, Math.min(cap, G.need(p, k) + defs[k].rateNow * hp * chain(k)));
+        if (modeled) { rates[k] = defs[k].rateNow * (basic(k) ? 1 : G.pace()) * chain(k); caps[k] = cap; continue; }   /* 有模型的需求交给共享核心，没有的仍在这里涨 */
+        G.setNeed(p, k, Math.min(cap, G.need(p, k) + defs[k].rateNow * (basic(k) ? hours : hp) * chain(k)));
       }
       const moodOn = !driven(p, 'mood');
       if (nc) {
@@ -779,7 +781,7 @@
       if (prevAct === 'awake' && act === 'sleeping') G.toastFor(p, t('toast.sleep', { name: p.person.name }), 'soft');
       /* 没人管的时候，有的会自己动手：老人自己倒水做饭，孩子能做的少，婴儿什么也做不了 */
       const sc = G.classOf(p).self_care;
-      if (sc > 0 && !sleeping && G.canAutoAct(p)) for (const k in defs) {
+      if (sc > 0 && !sleeping && !G.activeCare(p.id) && G.canAutoAct(p)) for (const k in defs) {
         if (G.need(p, k) > G.E('game').need_dynamics.self_act_level && Math.random() < sc * hp * G.E('game').need_dynamics.self_act_rate * boost) {
           const a = selfActionFor(p, k);
           if (a && selfAct(p, a, k, offline)) { if (p === G.protagonist() && a.at && CY.world.doAt) CY.world.doAt(a); break; }   /* 主角自己做的事要走到那个房间，摆那个姿势，和玩家点出来的一样 */
@@ -793,11 +795,28 @@
         G.frailCross(p, was);
       }
     }
+    if (task) progressCare(task, gmin);
     G.bus.emit('advance', { gmin, offline: !!offline });
-    if (!offline) sampleHist();
     if (G.economyTick) G.economyTick(gmin, offline);
     if (!offline && G.arcTick) G.arcTick();
-    if (!offline) G.driveTick(gmin);
+    if (!offline) {
+      G.driveTick(gmin);
+      updateNeedCycles();
+      sampleHist();
+    }
+  }
+
+  function advance(gmin, offline) {
+    while (gmin > 1e-7) {
+      const task = offline ? null : nextCare();
+      const clock = G.world.game_minutes + (G.world.clock_shift ?? G.E('clock').default_shift);
+      const step = G.HIST.step;
+      const toSample = step - ((clock % step + step) % step);
+      const slice = Math.min(gmin, toSample < 1e-7 ? step : toSample, task ? task.duration - task.elapsed : Infinity);
+      advanceSlice(slice, offline, task);
+      if (task && task.elapsed >= task.duration - 1e-7) finishCare(task);
+      gmin -= slice;
+    }
   }
 
   G.advance = advance;
@@ -859,7 +878,11 @@
   }
 
   const mkReq = G.mkReq = (o) => {
-    if (o.kind === 'need' && G.get(o.pid)) G.pop(o.pid, 'ask', ((G.needsOf(G.get(o.pid)) || {})[o.need] || {}).icon || '❗');
+    if (o.kind === 'need' && G.get(o.pid)) {
+      const p = G.get(o.pid);
+      if (!o.nag) markNeedCycle(p, o.need);
+      G.pop(o.pid, 'ask', (G.needsOf(p)[o.need] || {}).icon || '❗');
+    }
     return Object.assign({ since: Date.now(), deadline: Date.now() + ini.num(G.cfg, 'interrupt', 'countdown_seconds') * 1000 }, o);
   };
 
@@ -909,9 +932,10 @@
     const awake = p => !G.isSleeping(p);
     const free = G.activePeople().filter(p => !p.person.visitor && !G.req[p.id] && awake(p) && p !== G.protagonist());
     if (!free.length) return;
-    const needy = free.filter(p => G.maxNeed(p) > (p.person.kind === 'plant' ? G.E('game').fire.needy_level_plant : G.E('game').fire.needy_level));
+    const ready = p => nextNeed(p, p.person.kind === 'plant' ? G.E('game').fire.needy_level_plant : G.E('game').fire.needy_level);
+    const needy = free.filter(ready);
     if (needy.length && Math.random() < G.E('game').fire.needy_chance) {
-      const p = weighted(needy, q => G.urgency(q) * needyW(q) + G.E('game').fire.weight_floor), defs = G.needsOf(p), need = G.topNeed(p);
+      const p = weighted(needy, q => G.urgency(q) * needyW(q) + G.E('game').fire.weight_floor), defs = G.needsOf(p), need = ready(p);
       const text = line(p, 'request', need, t('req.need_fallback', { name: p.person.name, need: G.needLabel(need, defs[need]) }));
       G.req[p.id] = mkReq({ pid: p.id, kind: 'need', need, text });
       G.say(p.id, 'char', text);
@@ -973,6 +997,28 @@
   }
   G.fire = fire;
   /* 宝宝一直要人，需求超过一半就一直提示，隔一小会儿再叫一次；猫和狗也会隔一阵来要。别的角色安静 */
+  function markNeedCycle(p, need) {
+    (p.state.need_cycles ||= {})[need] = true;
+  }
+  function nextNeed(p, threshold) {
+    return Object.keys(G.needsOf(p)).filter(k => !G.activeCare(p.id, k) &&
+      !(p.state.need_cycles || {})[k] && G.need(p, k) > threshold)
+      .sort((a, b) => G.need(p, b) - G.need(p, a))[0];
+  }
+  function updateNeedCycles() {
+    const answer = G.E('game').answer_level;
+    for (const p of G.activePeople()) {
+      const req = G.req[p.id];
+      for (const k of Object.keys(p.state.need_cycles || {})) {
+        if (!G.activeCare(p.id, k) && G.need(p, k) < answer) delete p.state.need_cycles[k];
+      }
+      if (req && req.kind === 'need' && G.need(p, req.need) < answer) {
+        delete G.req[p.id];
+        learn(p, 'need', true, (Date.now() - req.since) / 1000);
+      }
+    }
+  }
+
   G.nagAt = {};
   G.nagN = {};          /* 这一轮已经叫了几次没人理，叫得越久间隔越长，最长十六倍 */
   G.nagLogged = {};     /* 这一轮没人管的记录只留一次，免得发生的事被刷屏 */
@@ -993,6 +1039,7 @@
     const p = G.get(req.pid);
     /* 问答，回想，提醒这类不急的弹窗，时间到了先收成一个小气泡挂在角色头上，还可以点开回答；再过两分钟才真的作废 */
     if (['ask', 'pick', 'nudge'].includes(req.kind) && !req.folded) { req.folded = true; req.deadline = Date.now() + G.E('game').fold_ms; emit(); return; }
+    if (req.kind === 'need' && G.activeCare(p.id, req.need)) return;
     delete G.req[req.pid];
     learn(p, req.kind, false);
     if (req.kind === 'pick' || req.kind === 'nudge') return;
@@ -1012,38 +1059,40 @@
     }
   }
 
-  /* ---------- 玩家动作：现实模式长按立刻生效，故事模式点击要花掉游戏里的时间 ---------- */
+  /* ---------- 玩家照护与动作队列 ---------- */
   /* 做饭是做给吃饭的人：在家的、醒着的、吃得了饭的人都吃上，访客也在其内，婴儿幼儿不算，睡着的人这一顿赶不上。
      玩家做饭和家人自己做饭走同一处，家人自己做饭也是全家一起吃，不是只有做饭的人吃饱。返回有几位别人吃上了 */
-  G.shareMeal = (cook, a, scale) => {
-    const W0 = CY.world;
+  const mealGuests = cook => G.activePeople().filter(q => q !== cook && G.stageIs(q, 'shares_meals') &&
+    !G.isSleeping(q) && !G.flag(q, 'hospital') && !G.flag(q, 'outing') &&
+    (!CY.world || CY.world.locationOf(q).place === 'home'));
+  G.shareMeal = (cook, a, scale, continuous = false) => {
     let n = 0;
-    for (const q of G.activePeople()) {
-      if (q === cook || !G.stageIs(q, 'shares_meals') || G.isSleeping(q) || G.flag(q, 'hospital') || G.flag(q, 'outing') || (W0 && W0.locationOf(q).place !== 'home')) continue;
+    for (const q of mealGuests(cook)) {
       const bo = G.shopBoost(q, a);
       for (const [k, v] of Object.entries(a.effect || {})) if (k in q.state.needs) q.state.needs[k] = clamp(q.state.needs[k] + v * scale * (v > 0 ? (bo.scale[k] || 1) : 1));
-      if (bo.mood) q.state.mood = clamp(q.state.mood + bo.mood);
+      if (!continuous && bo.mood) q.state.mood = clamp(q.state.mood + bo.mood);
       n++;
     }
-    G.logK(cook.id, 'event', 'log.meal_all', {});
+    if (!continuous) G.logK(cook.id, 'event', 'log.meal_all', {});
     return n;
   };
-  function applyAction(pid, actionId) {
+  function applyAction(pid, actionId, completed = false) {
     const p = G.get(pid), a = p && G.actionsOf(p)[actionId];
     if (!a) return false;
     const s = p.state;
     /* 对方这件事上还不需要：不做，说明原因。gate 写在动作数据里，需求是压力，低于 min 算还不需要 */
-    if (a.gate && G.need(p, a.gate.need) < a.gate.min) {
+    if (!completed && a.gate && G.need(p, a.gate.need) < a.gate.min) {
       const why = t('refuse.not_tired', { name: p.person.name });
       G.toastFor(p, why, 'soft');
       return false;
     }
     G.nagN[pid] = 0; G.nagLogged[pid] = false;
-    applyEffects(p, a, 1, 'player');
+    applyEffects(p, completed ? Object.assign({}, a, { effect: {} }) : a, 1, 'player');
+    if (completed) s.mood = clamp(s.mood + G.shopBoost(p, a).mood);
     if (G.arcCare) G.arcCare(p, a);
-    const meal = () => { if (a.household) { G.shareMeal(p, a, 1); if (G.useGroceries) G.useGroceries(p, a); } };   /* 做饭的结果在这次动作的记录之后写 */
+    const meal = () => { if (a.household) { G.shareMeal(p, a, completed ? 0 : 1); if (G.useGroceries) G.useGroceries(p, a); } };   /* 做饭的结果在这次动作的记录之后写 */
     if (a.trip && G.startTrip) G.startTrip(a);
-    if (a.at && p === G.protagonist() && CY.world && CY.world.doAt) CY.world.doAt(a);   /* 自己做的动作：去那个房间做，摆那个姿势 */
+    if ((!completed || a.pose === 'sleep') && a.at && p === G.protagonist() && CY.world && CY.world.doAt) CY.world.doAt(a);   /* 自己做的动作：去那个房间做，摆那个姿势 */
     const goOut = () => {   /* 出门放在这次动作的记录之后做，先记做了什么，再记出门 */
       if (a.outing && G.startOuting) {
       G.startOuting(p, a);
@@ -1109,7 +1158,94 @@
   }
   G.ambientChat = ambientChat;
   G.perform = function (pid, actionId) { return G.worldGuard ? G.worldGuard(pid, () => applyAction(pid, actionId)) : applyAction(pid, actionId); };
-  G.cancelAllTasks = () => { G.world.tasks = []; emit(); };
+  G.careQueue = () => G.world.care_queue ||= [];
+  G.actionDuration = a => {
+    const { action_min: fallback, care_queue: queue } = G.E('game');
+    const minutes = a.min ?? Math.max(fallback.floor, (a.hold || fallback.hold_default) * fallback.hold_factor);
+    return Math.max(queue.min_minutes, minutes);
+  };
+  G.activeCare = (pid, need) => {
+    const task = G.careQueue()[0];
+    if (!task || !task.started || task.place) return false;
+    const p = G.get(task.pid), a = p && G.actionsOf(p)[task.action];
+    return !!a && (task.pid === pid || (need && a.household && mealGuests(p).some(q => q.id === pid))) &&
+      (!need || (a.effect || {})[need] > 0);
+  };
+  function enqueueCare(task) {
+    G.careQueue().push(Object.assign({ elapsed: 0 }, task));
+    G.save(); emit();
+    return true;
+  }
+  G.queueCare = (pid, action) => {
+    const p = G.get(pid), a = p && G.actionsOf(p)[action];
+    return !!a && enqueueCare({ pid, action, duration: G.actionDuration(a) });
+  };
+  G.queueTravel = place => {
+    const W = CY.world;
+    return !!W.PLACES[place] && W.player().place !== place &&
+      enqueueCare({ place, duration: Math.max(1, W.travelMin(W.player().place, place)) });
+  };
+  G.removeCare = task => {
+    const queue = G.careQueue(), index = queue.indexOf(task);
+    if (index < 0) return false;
+    if (index === 0 && task.started) {
+      const req = G.req[task.pid];
+      if (req && req.kind === 'need' && G.activeCare(task.pid, req.need)) delete G.req[task.pid];
+      if (task.pid === G.youId()) CY.world.player().act = null;
+    }
+    queue.splice(index, 1);
+    updateNeedCycles();
+    G.save(); emit();
+    return true;
+  };
+  function nextCare() {
+    const queue = G.careQueue();
+    while (queue.length) {
+      const task = queue[0];
+      if (G.world.trip) return null;
+      if (task.place) { task.started = true; return task; }
+      const p = G.get(task.pid), a = p && p.person.active !== false && G.actionsOf(p)[task.action];
+      if (!a) { queue.shift(); continue; }
+      if (G.worldNeed && CY.world.enforce && G.worldNeed(p)) {
+        const travel = queue.findIndex(item => item.place);
+        if (travel > 0) { queue.unshift(queue.splice(travel, 1)[0]); continue; }
+        return null;
+      }
+      if (task.started) return task;
+      if (a.gate && G.need(p, a.gate.need) < a.gate.min) return null;
+      if (CY.world.enforce) {
+        if (a.at && p === G.protagonist()) CY.world.doAt(a, task.duration);
+        else G.worldBlink(p);
+      }
+      task.started = true;
+      return task;
+    }
+    return null;
+  }
+  function progressCare(task, minutes) {
+    const elapsed = Math.min(task.duration, task.elapsed + minutes);
+    const scale = CY.coreNeeds.careFraction(task.duration, task.elapsed, elapsed);
+    task.elapsed = elapsed;
+    if (task.place) return;
+    const p = G.get(task.pid), a = G.actionsOf(p)[task.action];
+    applyEffects(p, a, scale, 'player', true);
+    if (a.household) G.shareMeal(p, a, scale, true);
+    for (const q of a.household ? [p, ...mealGuests(p)] : [p]) {
+      for (const k in a.effect || {}) if (a.effect[k] > 0 && k in q.state.needs &&
+        G.need(q, k) > G.E('game').answer_level) markNeedCycle(q, k);
+    }
+  }
+  function finishCare(task) {
+    if (G.careQueue()[0] !== task) return;
+    G.careQueue().shift();
+    if (task.place) CY.world.travel(task.place);
+    else if (task.action === 'gift') G.bus.emit('careGift', { pid: task.pid });
+    else applyAction(task.pid, task.action, true);
+    updateNeedCycles();
+    G.save();
+  }
+  G.careBusy = () => !!(G.careQueue()[0] || {}).started;
+  G.cancelAllTasks = () => { G.world.care_queue = []; G.save(); emit(); };
   /* 回答问答题：idx 是预设回答的序号，custom 是玩家自己写的 */
   G.answerAsk = function (pid, idx, custom) {
     const p = G.get(pid), req = G.req[pid];

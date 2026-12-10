@@ -26,7 +26,7 @@ It is meant to sit in a tab beside your work. Nothing is urgent, nothing is puni
 
 ## How to play
 
-- Click a person to see what they want, then press and hold an action until the ring fills.
+- Click a person to see their needs, then click an action to queue it. Click a queued action to remove it.
 - A day runs from the afternoon to midnight and takes about five minutes. At midnight you get a short summary, and the calendar button keeps every day. Settings and sharing are at the top right of the page.
 - The people button opens the household: add, edit, archive or remove characters.
 - You play one adult in the household, and you can switch to anyone grown-up from the people menu. Couples earn money at the desk during work hours, or you do if there is no couple.
@@ -51,7 +51,7 @@ Everything is stored on your own device as plain files. No account is needed, an
 
 ## Status
 
-Version 1.1.0. See the [changelog](CHANGELOG.md). Expect rough edges, especially on phone-sized screens. Feedback and bug reports are welcome as [issues](https://github.com/shenfan19/care-for-you/issues).
+Version 1.2.0. See the [changelog](CHANGELOG.md). Expect rough edges, especially on phone-sized screens. Feedback and bug reports are welcome as [issues](https://github.com/shenfan19/care-for-you/issues).
 
 ## Not a health product
 

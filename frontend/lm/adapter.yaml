@@ -9,7 +9,7 @@
 # rates：需求 → 个性速率倍数参数，取快照的 rate_mult。
 # 预设：小包 people.json 里的条目依次叠加：年龄段 stage_<阶段>，病情 <疾病>_<轻重>，最后是与角色卡编号同名的人物主文件；没有对应条目的跳过，用主模型的默认值。
 species: [human]
-relief_min: 0.001
+relief_min: 0.000000001
 needs:
   hunger: { out: hunger_level, relief: relief_hunger }
   thirst: { out: thirst_level, relief: relief_thirst }

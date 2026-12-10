@@ -1,0 +1,12 @@
+version: 1
+metadata:
+  name: care_action
+variables:
+  duration: { type: input, value: 1, unit: minute }
+  previous: { type: input, value: 0, unit: minute }
+  elapsed: { type: input, value: 0, unit: minute }
+  relief_fraction: { type: state, value: 0, bounds: [0, 1] }
+equations:
+  linear_relief:
+    dynamics:
+      relief_fraction: (min(duration, elapsed) - min(duration, previous)) / duration

@@ -168,11 +168,11 @@ CY.i18n.register("zh-TW", {
  "about.p1": "手停一停，照看一下家裡人。你在工作，他們會不定時來叫你一聲。沒有分數，也沒有懲罰。",
  "about.p2": "這是一個個人專案，以 MIT 授權發布。",
  'set.time_mode': '時間',
- 'set.time_mode_note': '標準模式下現實 1 秒是遊戲 1 分鐘，現實 24 分鐘是遊戲裡的一天，適合開在工作旁邊掛著。加速模式是它的幾倍。兩種模式每現實秒賺的錢一樣，加速不多賺。',
+ "set.time_mode_note": "標準模式下現實 1 秒等於遊戲 1 分鐘。收入和照護進度隨遊戲時間推進。",
  'time_mode.normal': '標準（現實 1 秒 = 遊戲 1 分鐘）',
  'time_mode.fast': '加速 ×{n}',
- 'time_mode.confirm': '切換到加速 ×{n}？只是遊戲裡的時間變快，賺錢仍按現實時間算，不會賺得更快。',
- 'time_mode.fast_note': '加速模式已開啟。只有遊戲裡的時間變快，賺錢仍按現實時間算，不會更快。想掛在工作旁邊，請切回普通模式。',
+ "time_mode.confirm": "切換到加速 ×{n}？收入和照護會隨遊戲時間加快。",
+ "time_mode.fast_note": "加速模式已開啟。收入和照護隨遊戲時間加快。",
  'set.know': '知識與參考文獻',
  'know.intro': '遊戲裡每個有現實依據的節奏都列在這裡，附上出處。沒有可靠出處的，就寫明是遊戲設定。',
  'know.checked': '出處核對過摘要或官方頁面，沒有逐篇讀全文。',
@@ -557,7 +557,7 @@ CY.i18n.register("zh-TW", {"corner.day": "第 {n} 天", "brand.name": "Care for 
 CY.i18n.register("zh-TW", {"corner.day": "第 {n} 天"});
 CY.i18n.register("zh-TW", {"ini.audio.music_volume": "背景音樂音量，0 到 100，0 是關掉。現場合成的安靜音樂，夜裡更低更慢。瀏覽器要求先點一下頁面才會出聲", "ini.audio.mute": "為 true 時音樂和音效全部靜音，不改兩個音量的值", "lbl.audio.mute": "全部靜音", "ini.audio.sfx_volume": "音效音量，0 到 100，0 是關掉。點按、有人開口、完成打勾、發生了事情時的輕響"});
 CY.i18n.register("zh-TW", {"lbl.interrupt.countdown_seconds": "提醒倒數，秒", "lbl.economy.work_hours": "工作時段", "lbl.audio.music_volume": "背景音樂", "lbl.audio.sfx_volume": "音效", });
-CY.i18n.register("zh-TW", {"about.p1": "Care for You 是一個在網頁裡玩的小遊戲。家裡有老人、寶寶、貓狗、花草，你一邊工作，他們會不定時來叫你一聲：要杯水，說句話，陪一會兒。你停下手，照看一下，再回去做自己的事。沒有分數，沒有失敗，不用下載，不用帳號。", "about.how": "點一個人看他想要什麼，按住動作鍵，等圓圈走滿就做完了。點視窗右上角的時間可以調快慢。開著分頁放在一邊做自己的事就行。", "about.title": "關於 Care for You"});
+CY.i18n.register("zh-TW", {"about.p1": "Care for You 是一個在網頁裡玩的小遊戲。家裡有老人、寶寶、貓狗、花草，你一邊工作，他們會不定時來叫你一聲：要杯水，說句話，陪一會兒。你停下手，照看一下，再回去做自己的事。沒有分數，沒有失敗，不用下載，不用帳號。", "about.how": "點角色查看需求，點動作加入佇列，再點佇列中的動作即可移除。點右上角的時鐘可切換速度。", "about.title": "關於 Care for You"});
 CY.i18n.register("zh-TW", {"about.tab_data": "資料驅動", "data.intro": "角色什麼時候要什麼，說什麼話，都是資料決定的，不是寫死在程式裡的。驅動方式有三種，現在只有第一種是完整可用的，預設也只用第一種。", "data.h1": "一，機率查表，已完成，預設", "data.p1": "每個人的需求按各自的速度增長，什麼時候出事、說哪句話、誰幫誰，都是查明文檔案裡的表和機率。檔案在資料資料夾裡，用記事本改了就生效。也可以換成你自己的程式，介面公開。", "data.h2": "二，數值積分，未完成", "data.p2": "把需求、心情和身體當成連續變化的數值，按方程一步步推進，而不是查表。目前只有一個可以自己執行的實驗後端，還沒有接進遊戲的介面，也沒有經過驗證，不建議當真。", "data.h3": "三，AI 接入，未完成", "data.p3": "AI 接入讓外部的 AI 服務來改寫台詞，預設關閉，目前只是實驗。只有你在進階設定裡打開並填入服務位址，才會把角色的名字、身分和目前情緒等少量內容傳給你選的服務，你回答過的話預設不傳。服務由第三方提供，怎麼處理資料由它的政策決定。金鑰以明文存在設定檔裡，不要把設定檔分享給別人，存檔下載預設不含金鑰。", "priv.p3": "遊戲預設不會傳送你的遊玩資料。只有在進階設定中開啟選用的連線功能時，你選擇的服務才會收到該功能所需的資料，例如角色狀態或對話脈絡。", "cred.p3": "畫面素材來自 Kenney（CC0 1.0，kenney.nl）：Furniture Kit、Mini Characters、Cube Pets、Car Kit、City Kit Commercial、Food Kit、Mini Market。"});
 CY.i18n.register("zh-TW", {"about.tab_data": "資料與隱私", "data.head": "資料怎麼驅動", "about.p4": "還在打磨，歡迎意見和建議。", "au.issues": "意見與問題", "au.mail": "郵件", "au.credits": "致謝"});
 CY.i18n.register("zh-TW", {"cred.p3": "畫面素材來自 Kenney（CC0 1.0，kenney.nl）：Furniture Kit、Mini Characters、Cube Pets、Car Kit、City Kit Commercial、Food Kit、Mini Market。"});
@@ -587,3 +587,5 @@ CY.i18n.register("zh-TW", {"share.choose_day":"分享某一天","share.choose_pe
 CY.i18n.register("zh-TW", {"share.stats_note": "僅為目前遊戲存檔的統計結果，不具有現實意義。", "share.game_label": "網頁照護小遊戲"});
 
 CY.i18n.register("zh-TW", {"lbl.play.lead_auto":"主控角色自動行動","ini.play.lead_auto":"開啟時，閒置的主控角色會自理並照顧家人。關閉後，能辦公的成年人在工作時段回書桌，其餘情況原地待命，仍可接受照顧。"});
+
+CY.i18n.register("zh-TW", {"care.queue":"照護佇列","care.remove":"移除{action} · 還需{time}","nav.travel_queue":"前往{place} · {time}","about.how":"點角色查看需求，點動作加入佇列，再點佇列中的動作即可移除。點右上角的時鐘可切換速度。"});
