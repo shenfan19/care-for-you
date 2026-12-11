@@ -79,7 +79,8 @@
     const P = CY.protocol, local = () => P.sanitize(CY.backendLocal.drive(req).directives);
     B.ensureHello();
     if (usePack()) {
-      if (req.trigger === 'action' || !CY.packs.ready()) { B.driven = {}; return local(); }
+      if (!CY.packs.ready()) { B.driven = {}; return local(); }
+      if (req.trigger === 'action') return local();
       const r = CY.packs.drive(req); B.noteDrives(r.drives);
       return local().concat(P.sanitize(r.directives));
     }
@@ -89,6 +90,7 @@
       return local().concat(P.sanitize(r.directives));
     }
     if (!useHttp()) {
+      if (useCond() && req.trigger === 'action') return local();
       if (useCond() && req.trigger === 'tick' && CY.lm.wants(req)) { const r = CY.lm.driveConditions(req); B.noteDrives(r.drives); return local().concat(P.sanitize(r.directives)); }
       if (useCond() && !CY.lm.ready) CY.lm.load();
       B.driven = {}; return local();
@@ -99,6 +101,11 @@
     const base = compose ? local() : [];
     return track(CY.backendHttp.drive(req)).then(r => { B.failed = false; const cr = B.caps && B.caps.core ? CY.coreRemote.fromReadouts(r.readouts, B.caps.core) : { directives: [], drives: {} }; B.noteDrives(Object.assign({}, cr.drives, r.drives)); return base.concat(P.sanitize(cr.directives.concat(r.directives || []))); }, e => { fail(e); B.driven = {}; return compose ? base : local(); });
   };
+
+  B.readouts = pid => usePack() && CY.packs.ready() ? CY.packs.readouts(pid) : CY.lm.readouts(pid);
+  CY.game.bus.on('care', ({ target, action }) => {
+    if (usePack() && CY.packs.ready()) CY.packs.measure(target, action);
+  });
 
   /* 台词：先返回内置的，远程的回来了再通过 late 换上 */
   B.line = (req, late) => {

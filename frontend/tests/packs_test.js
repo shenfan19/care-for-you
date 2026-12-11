@@ -4,7 +4,7 @@
    二，opt 宿主：看护调度经 opt 合同第 2 版决策，同一份快照和直接调用规则得到同一个分配；槽里装 rule 类 opt 包时包里的参数覆盖配置；
        需要 lm-opt 运行时的包在运行时没载入时退回规则并记警告。
    三，晚饭：diet 槽的 opt 包来自主模型的优化块，借爷爷的身体核心试算三道晚饭，清淡的得分最好，试算后身体不变。 */
-const { ctx, CY, G } = require('./harness');
+const { ctx, CY, G, fs, vm, path, root } = require('./harness');
 let failed = 0;
 const check = (name, ok, detail) => { console.log((ok ? '通过 ' : '失败 ') + name + (detail === undefined ? '' : '  ' + detail)); if (!ok) failed++; };
 
@@ -43,8 +43,20 @@ Math.random = ctx.Math.random;
   check('做饭给爷爷吃，照护进了模型，饱腹回升', v(gp.id).satiety > sat0 + 0.3, `${sat0.toFixed(2)} → ${v(gp.id).satiety.toFixed(2)}`);
   check('吃下去的碳水推高爷爷的血糖', v(gp.id).dm_glucose > glu0 + 20, `${glu0.toFixed(0)} → ${v(gp.id).dm_glucose.toFixed(0)}`);
   check('游戏里的饥饿与模型的输出一致', Math.abs(gp.state.needs.hunger - v(gp.id).hunger_level) < 0.01);
-  check('能给爷爷测血糖', G.perform(gp.id, 'sugar'));
-  for (let i = 0; i < 5; i++) { fake += 60000; G.advance(1, false); }
+  // The earlier full-day run can include autonomous measurements.
+  delete gp.state.pack_measurements;
+  const glucoseRows = () => CY.backend.readouts(gp.id);
+  check('测量前小包血糖和平均值隐藏', glucoseRows().length === 2 && glucoseRows().every(r => r.value === null));
+  check('能给爷爷排队测血糖', G.queueCare(gp.id, 'sugar'));
+  for (let i = 0; i < 4; i++) { fake += 60000; G.advance(1, false); }
+  check('测量完成前读数仍隐藏', glucoseRows().every(r => r.value === null));
+  fake += 60000; G.advance(1, false);
+  const measured = glucoseRows().map(r => r.value);
+  check('完成测量即记录小包的血糖和三天平均', measured[0] === v(gp.id).dm_glucose && measured[1] === v(gp.id).dm_avg);
+  CY.ui = { esc: String, pickLang: (r, key) => r[key] };
+  vm.runInContext(fs.readFileSync(path.join(root, 'src/ui/people.js'), 'utf8'), ctx);
+  const panel = CY.ui.observeHtml(gp);
+  check('角色状态窗显示小包的两项读数和单位', measured.every(x => panel.includes(x.toFixed(0) + ' mg/dL')));
   check('测血糖经照护让需求回到满', gp.state.needs.sugar > 0.95, gp.state.needs.sugar.toFixed(3));
   const sleeper = mom; G.setNeed(sleeper, 'rest', 0.8);
   const wasRest = v(gp.id).sleep_pressure; gp.state.needs.rest = 0.2; G.act[gp.id] = 'sleeping';
@@ -53,6 +65,16 @@ Math.random = ctx.Math.random;
   for (let i = 0; i < 60; i++) { fake += 60000; G.advance(1, false); }
   CY.protocol.person = pp; G.isSleeping = isSleeping;
   check('睡着时困意在模型里回落，休息回升', v(gp.id).asleep !== undefined && gp.state.needs.rest > 0.3, `休息 ${gp.state.needs.rest.toFixed(2)}`);
+  check('随时间推进保留最近一次测量值', glucoseRows().every((r, i) => r.value === measured[i]));
+  G.canAutoAct = () => false;
+  G.setClock(10 * 60);
+  const hungry = [gp, mom].map(p => G.need(p, 'hunger'));
+  G.queueCare(gp.id, 'pet');
+  G.advance(2, false);
+  check('照护动作完成保留全家的小包需求驱动', !G.careQueue().length && [gp, mom].every(p => CY.backend.isDriven(p.id, 'hunger')));
+  G.advance(1, false);
+  check('下一步不会给全家多算一次内置饥饿', [gp, mom].every((p, i) => G.need(p, 'hunger') === hungry[i]));
+  G.advance(2, false);
   check('小包没有警告', !CY.packs.warnings.length, CY.packs.warnings.join('; '));
 
   const D = G.dispatch, S = D.snapshot(), C = D.cfg();
@@ -77,5 +99,14 @@ Math.random = ctx.Math.random;
     ['pork', 'fish', 'porridge'].map(k => k + ' ' + advice.scores[k][0].toFixed(1)).join('，'));
   check('试算之后爷爷的身体不变', JSON.stringify(core.variables(gp.id)) === before);
 
+  G.setProtagonist(gp.id);
+  check('主角能给自己排队测血糖', G.queueCare(gp.id, 'selfsugar'));
+  G.advance(5, false);
+  const selfMeasured = glucoseRows()[0].value;
+  check('自测血糖会更新最近一次读数', selfMeasured === v(gp.id).dm_glucose && selfMeasured !== measured[0]);
+  G.save(true);
+  await G.load();
+  G.advance(5, false);
+  check('读数随存档保留', glucoseRows()[0].value === selfMeasured);
   console.log(failed ? `失败 ${failed} 项` : '全部通过'); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

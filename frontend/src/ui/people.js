@@ -35,8 +35,8 @@
     return `<svg class="spark ${tone || ''}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
   };
   U.observeHtml = p => {
-    if (!CY.lm || !CY.lm.ready || !G.isHuman(p) || !(p.person.conditions || []).length) return '';
-    const rows = CY.lm.readouts(p.id);
+    if (!G.isHuman(p) || !(p.person.conditions || []).length) return '';
+    const rows = CY.backend.readouts(p.id);
     if (!rows.length) return '';
     const acts = G.allActionsOf(p);
     const body = rows.map(r => {

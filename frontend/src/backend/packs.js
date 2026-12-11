@@ -1,7 +1,7 @@
 /* 小包后端：设置里 backend_provider 选 pack 时用。frontend/lm 是游戏与 LM 的接口文件夹，由 LM 参考引擎的 lm_pack 插件导出：
    HTTP 页面启动时直接读取 lm/slots.json、packs/、adapter.yaml 和 runtime/；本地构建仍可用 packs_packed.js 作为离线数据副本。
    本模块在浏览器里为每个 sim 槽建一个 lm-sim 核心，每个角色是其中一个主体，按 sim 合同第 2 版推进，用的是 LM 模型自己的变量名。
-   游戏的状态与照护写进模型，模型的输出写回需求，界面不显示模型里的量。
+   游戏的状态与照护写进模型，模型的输出写回需求，测量动作会记录状态窗口使用的血糖读数。
 
    哪些角色进核心：adapter.yaml 的 species 里的物种，身上有 needs 里任何一项需求。
    起点：people.json 里的预设依次叠加，年龄段 stage_<阶段>，病情 <疾病>_<轻重>，再是与角色卡编号同名的人物主文件；
@@ -72,6 +72,42 @@
     }
     return K.adapter;
   };
+  // Reuse the game's labels, measurement actions and bands for the same glucose outputs.
+  let glucoseSpecs;
+  const glucoseReadouts = pid => {
+    const p = CY.game.get(pid), body = K.coreFor(pid, 'body');
+    if (!p || !(p.person.conditions || []).includes('diabetes') || !body) return [];
+    if (!glucoseSpecs) {
+      const adapter = CY.game.T()['templates/lm/adapter/cond_diabetes.yaml'];
+      glucoseSpecs = jsyaml.load(adapter).care.readouts;
+    }
+    return glucoseSpecs.filter(r => Object.hasOwn(body.sim.pack.outputs, r.value));
+  };
+  K.measure = (pid, action) => {
+    const specs = glucoseReadouts(pid).filter(r => r.reveal_by.includes(action));
+    if (!specs.length) return;
+    const { core } = K.coreFor(pid, 'body');
+    const outputs = core.read([pid]).subjects[0].outputs;
+    const state = CY.game.get(pid).state;
+    for (const r of specs) {
+      const value = outputs[r.value];
+      if (Number.isFinite(value)) (state.pack_measurements ||= {})[r.id] = value;
+    }
+  };
+  K.readouts = pid => {
+    const specs = glucoseReadouts(pid);
+    if (!specs.length) return [];
+    const measured = CY.game.get(pid).state.pack_measurements || {};
+    return specs.map(r => {
+      const value = Number.isFinite(measured[r.id]) ? measured[r.id] : null;
+      const band = value === null ? null : r.bands.find(b => b.upto === undefined || value <= b.upto);
+      return {
+        id: r.id, label: r.label, label_en: r.label_en, unit: r.unit, decimals: r.decimals ?? 0,
+        reveal_by: r.reveal_by, value, tone: band?.tone, word: band?.word, word_en: band?.word_en,
+      };
+    });
+  };
+
   /* 槽里的 sim 小包，核对合同版本，算出每个小包管哪些需求 */
   K.load = () => {
     if (K.sims) return K.sims;
