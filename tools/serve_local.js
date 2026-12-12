@@ -3,6 +3,7 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
+const { execFile } = require('child_process');
 
 const root = path.resolve(__dirname, '..', 'frontend');
 const port = Number(process.env.CARE_PORT || 8782);
@@ -40,7 +41,13 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-  process.stdout.write(`Care for You: http://127.0.0.1:${port}/\nPress Ctrl+C to stop.\n`);
+  const url = `http://127.0.0.1:${port}/`;
+  process.stdout.write(`Care for You: ${url}\nPress Ctrl+C to stop.\n`);
+  if (process.env.LM_OPEN_BROWSER === '1') {
+    execFile('rundll32.exe', ['url.dll,FileProtocolHandler', url], { windowsHide: true }, (error) => {
+      if (error) console.error(`Could not open the browser: ${error.message}`);
+    });
+  }
 });
 
 server.on('error', error => {

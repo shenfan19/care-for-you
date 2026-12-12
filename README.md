@@ -33,7 +33,7 @@ It is meant to sit in a tab beside your work. Nothing is urgent, nothing is puni
 
 ## Run it
 
-On Windows, run `run_care.cmd` and open the printed `http://127.0.0.1:8782/` address. This starts a local HTTP server so LM runtime modules and exported files in `frontend/lm/` load correctly. Keep the command window open while playing. `frontend/index.html` is the game entry page served by the command; do not delete it or double-click it when debugging LM packs. Desktop Chrome or Edge is recommended, because choosing a data folder needs the File System Access API.
+On Windows, run `run_care.cmd` to open `http://127.0.0.1:8782/` automatically. This starts a local HTTP server so LM runtime modules and exported files in `frontend/lm/` load correctly. Keep the command window open while playing. `frontend/index.html` is the game entry page served by the command; do not delete it or double-click it when debugging LM packs. Desktop Chrome or Edge is recommended, because choosing a data folder needs the File System Access API.
 
 On other systems, run `node tools/serve_local.js` from the project root and open the printed address. The server uses port 8782 by default; set `CARE_PORT` to use a different port.
 

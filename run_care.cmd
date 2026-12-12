@@ -1,9 +1,6 @@
 @echo off
-title 宜室宜家 Care - 前台本地 HTTP 服务
-echo [宜室宜家 Care / 前台本地 HTTP 服务] 正在启动；地址：http://127.0.0.1:8782/
-rem Serve the frontend over HTTP for local play and LM pack debugging.
+title Care for You - Local Web Server
 setlocal
-cd /d "%~dp0"
-set CARE_PORT=8782
-echo Starting Care for You at http://127.0.0.1:%CARE_PORT%/
-node tools\serve_local.js
+set "CARE_PORT=8782"
+set "LM_OPEN_BROWSER=1"
+node "%~dp0tools\serve_local.js"
